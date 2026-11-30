@@ -178,18 +178,21 @@
       <div>
         <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white flex items-center gap-2">
           CodeSeal
-          <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">MVP</span>
         </h1>
         <p id="headerSubtitle" class="text-xs text-slate-400 hidden sm:block">Guide Sammy the Seal through open water to collect fish &amp; reach the harbor buoy</p>
       </div>
     </div>
 
     <!-- Language Toggle & Level Selector Pills -->
-    <div class="flex items-center gap-3 flex-wrap">
+    <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
       <div id="totalStarsBadge" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 flex items-center gap-1" title="Total stars earned across all 20 levels">
         <span>★</span>
         <span id="totalStarsText">0 / 60</span>
       </div>
+      <button id="resetProgressBtn" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition flex items-center gap-1 shadow-sm" title="Reset all progress">
+        <span>🗑️</span>
+        <span id="resetProgressLabel">Reset Progress</span>
+      </button>
       <button id="langToggleBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 transition flex items-center gap-1.5 shadow-sm" title="Switch language / Dili değiştir">
         <span>🌐</span>
         <span id="langToggleLabel">Türkçe</span>
@@ -203,6 +206,25 @@
       </div>
     </div>
   </header>
+
+  <!-- Inline Reset Progress Confirmation Modal (No native confirm()) -->
+  <div id="resetConfirmModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-sm w-full p-5 shadow-2xl text-center">
+      <div class="text-3xl mb-2">⚠️</div>
+      <h3 id="resetModalTitle" class="text-lg font-extrabold text-white">Reset All Progress?</h3>
+      <p id="resetModalDesc" class="text-xs sm:text-sm text-slate-300 mt-1.5 mb-5">
+        This will clear all earned stars and lock levels 2–20 again.
+      </p>
+      <div class="flex items-center justify-center gap-3">
+        <button id="cancelResetProgressBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold border border-slate-700 transition">
+          Cancel
+        </button>
+        <button id="confirmResetProgressBtn" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-bold shadow-lg transition">
+          Yes, Reset Everything
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- Main Split-Screen Workspace -->
   <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -290,12 +312,31 @@
     <section class="lg:col-span-6 flex flex-col gap-4 bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl">
       <!-- Editor Toolbar -->
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 flex-wrap">
           <span class="w-3 h-3 rounded-full bg-rose-500/80"></span>
           <span class="w-3 h-3 rounded-full bg-amber-400/80"></span>
           <span class="w-3 h-3 rounded-full bg-emerald-500/80"></span>
-          <span class="ml-1 text-xs font-code text-slate-400">solution.py</span>
-          <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">Python 3</span>
+          <span id="editorFileName" class="ml-1 text-xs font-code text-slate-400">solution.py</span>
+          <div id="progLangSwitcher" class="inline-flex items-center rounded-lg bg-slate-950 p-0.5 border border-slate-800 ml-1" role="group" aria-label="Programming Language">
+            <button type="button" data-proglang="python" class="prog-lang-btn px-2 py-0.5 rounded-md text-[11px] font-bold transition bg-amber-500/20 text-amber-300 border border-amber-500/40">
+              Python
+            </button>
+            <button type="button" data-proglang="javascript" class="prog-lang-btn px-2 py-0.5 rounded-md text-[11px] font-bold transition text-slate-400 hover:text-slate-200 border border-transparent">
+              JS
+            </button>
+            <button type="button" data-proglang="cpp" class="prog-lang-btn px-2 py-0.5 rounded-md text-[11px] font-bold transition text-slate-400 hover:text-slate-200 border border-transparent">
+              C++
+            </button>
+            <button type="button" data-proglang="c" class="prog-lang-btn px-2 py-0.5 rounded-md text-[11px] font-bold transition text-slate-400 hover:text-slate-200 border border-transparent">
+              C
+            </button>
+            <button type="button" data-proglang="java" class="prog-lang-btn px-2 py-0.5 rounded-md text-[11px] font-bold transition text-slate-400 hover:text-slate-200 border border-transparent">
+              Java
+            </button>
+            <button type="button" data-proglang="csharp" class="prog-lang-btn px-2 py-0.5 rounded-md text-[11px] font-bold transition text-slate-400 hover:text-slate-200 border border-transparent">
+              C#
+            </button>
+          </div>
         </div>
 
         <div class="flex items-center gap-2">
@@ -314,19 +355,19 @@
           <span id="quickCmdTitle">Quick Commands (Click to insert)</span>
         </div>
         <div class="flex flex-wrap gap-1.5">
-          <button type="button" data-insert="move(1)" class="chip-cmd font-code text-xs px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700/80 text-emerald-300">
+          <button id="chipMove" type="button" data-insert="move(1)" class="chip-cmd font-code text-xs px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700/80 text-emerald-300">
             move(steps)
           </button>
-          <button type="button" data-insert="turn_left()" class="chip-cmd font-code text-xs px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700/80 text-sky-300">
+          <button id="chipLeft" type="button" data-insert="turn_left()" class="chip-cmd font-code text-xs px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700/80 text-sky-300">
             turn_left()
           </button>
-          <button type="button" data-insert="turn_right()" class="chip-cmd font-code text-xs px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700/80 text-sky-300">
+          <button id="chipRight" type="button" data-insert="turn_right()" class="chip-cmd font-code text-xs px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700/80 text-sky-300">
             turn_right()
           </button>
-          <button type="button" data-insert="collect()" class="chip-cmd font-code text-xs px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700/80 text-amber-300">
+          <button id="chipCollect" type="button" data-insert="collect()" class="chip-cmd font-code text-xs px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700/80 text-amber-300">
             collect()
           </button>
-          <button type="button" data-insert="if is_blocked():\n  turn_right()" class="chip-cmd font-code text-xs px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700/80 text-purple-300">
+          <button id="chipBlocked" type="button" data-insert="if is_blocked():\n  turn_right()" class="chip-cmd font-code text-xs px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700/80 text-purple-300">
             is_blocked()
           </button>
           <button id="chipForLoop" type="button" data-insert="for i in range(3):\n  " class="chip-cmd font-code text-xs px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700/80 text-rose-300">
@@ -387,7 +428,7 @@
      */
 
     // -------------------------------------------------------------------------
-    // 1. INTERNATIONALIZATION (EN / TR) & LEVEL DEFINITIONS
+    // 1. INTERNATIONALIZATION (EN / TR), PROGRAMMING LANGUAGES & LEVEL DEFINITIONS
     // '~' = Solid Pack-Ice Border Wall (Impassable)
     // '#' = Floating Ice Floe / Glacier Obstacle (Impassable)
     // '.' = Open Arctic Ocean Water Channel (Swimmable)
@@ -395,10 +436,99 @@
     // 'G' = Floating Arctic Harbor Buoy (Goal)
     // -------------------------------------------------------------------------
     let currentLang = 'en';
+    let currentProgLang = 'python'; // 'python' | 'javascript' | 'cpp' | 'c' | 'java' | 'csharp'
+
+    const PROG_LANG_META = {
+      python: {
+        label: 'Python',
+        fileName: 'solution.py',
+        activeCls: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
+        chips: {
+          move: { label: 'move(steps)', insert: 'move(1)' },
+          left: { label: 'turn_left()', insert: 'turn_left()' },
+          right: { label: 'turn_right()', insert: 'turn_right()' },
+          collect: { label: 'collect()', insert: 'collect()' },
+          blocked: { label: 'is_blocked()', insert: 'if is_blocked():\n  turn_right()' },
+          loop: { en: 'for loop', tr: 'for döngüsü', insert: 'for i in range(3):\n  ' }
+        }
+      },
+      javascript: {
+        label: 'JavaScript',
+        fileName: 'solution.js',
+        activeCls: 'bg-sky-500/20 text-sky-300 border-sky-500/40',
+        chips: {
+          move: { label: 'move(steps);', insert: 'move(1);' },
+          left: { label: 'turnLeft();', insert: 'turnLeft();' },
+          right: { label: 'turnRight();', insert: 'turnRight();' },
+          collect: { label: 'collect();', insert: 'collect();' },
+          blocked: { label: 'isBlocked()', insert: 'if (isBlocked()) {\n  turnRight();\n}' },
+          loop: { en: 'for loop', tr: 'for döngüsü', insert: 'for (let i = 0; i < 3; i++) {\n  \n}' }
+        }
+      },
+      cpp: {
+        label: 'C++',
+        fileName: 'solution.cpp',
+        activeCls: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40',
+        chips: {
+          move: { label: 'move(steps);', insert: 'move(1);' },
+          left: { label: 'turnLeft();', insert: 'turnLeft();' },
+          right: { label: 'turnRight();', insert: 'turnRight();' },
+          collect: { label: 'collect();', insert: 'collect();' },
+          blocked: { label: 'isBlocked()', insert: 'if (isBlocked()) {\n  turnRight();\n}' },
+          loop: { en: 'for loop', tr: 'for döngüsü', insert: 'for (int i = 0; i < 3; i++) {\n  \n}' }
+        }
+      },
+      c: {
+        label: 'C',
+        fileName: 'solution.c',
+        activeCls: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40',
+        chips: {
+          move: { label: 'move(steps);', insert: 'move(1);' },
+          left: { label: 'turnLeft();', insert: 'turnLeft();' },
+          right: { label: 'turnRight();', insert: 'turnRight();' },
+          collect: { label: 'collect();', insert: 'collect();' },
+          blocked: { label: 'isBlocked()', insert: 'if (isBlocked()) {\n  turnRight();\n}' },
+          loop: { en: 'for loop', tr: 'for döngüsü', insert: 'for (int i = 0; i < 3; i++) {\n  \n}' }
+        }
+      },
+      java: {
+        label: 'Java',
+        fileName: 'Solution.java',
+        activeCls: 'bg-orange-500/20 text-orange-300 border-orange-500/40',
+        chips: {
+          move: { label: 'move(steps);', insert: 'move(1);' },
+          left: { label: 'turnLeft();', insert: 'turnLeft();' },
+          right: { label: 'turnRight();', insert: 'turnRight();' },
+          collect: { label: 'collect();', insert: 'collect();' },
+          blocked: { label: 'isBlocked()', insert: 'if (isBlocked()) {\n  turnRight();\n}' },
+          loop: { en: 'for loop', tr: 'for döngüsü', insert: 'for (int i = 0; i < 3; i++) {\n  \n}' }
+        }
+      },
+      csharp: {
+        label: 'C#',
+        fileName: 'Program.cs',
+        activeCls: 'bg-purple-500/20 text-purple-300 border-purple-500/40',
+        chips: {
+          move: { label: 'Move(steps);', insert: 'Move(1);' },
+          left: { label: 'TurnLeft();', insert: 'TurnLeft();' },
+          right: { label: 'TurnRight();', insert: 'TurnRight();' },
+          collect: { label: 'Collect();', insert: 'Collect();' },
+          blocked: { label: 'IsBlocked()', insert: 'if (IsBlocked()) {\n  TurnRight();\n}' },
+          loop: { en: 'for loop', tr: 'for döngüsü', insert: 'for (int i = 0; i < 3; i++) {\n  \n}' }
+        }
+      }
+    };
 
     const I18N = {
       en: {
         langBtn: 'Türkçe',
+        resetProgressBtn: 'Reset Progress',
+        resetModalTitle: 'Reset All Progress?',
+        resetModalDesc: 'This will clear all earned stars and lock levels 2–20 again.',
+        resetModalCancel: 'Cancel',
+        resetModalConfirm: 'Yes, Reset Everything',
+        progressResetDone: 'All progress has been reset! Solve Level 1 to unlock the next levels.',
+        levelLockedMsg: (lvlNum) => `Level ${lvlNum} is locked! Complete Level ${lvlNum - 1} first to unlock it.`,
         subtitle: 'Guide Sammy the Seal through open water to collect fish & reach the harbor buoy',
         levelPrefix: 'Level',
         levelPill: 'Lvl',
@@ -409,20 +539,19 @@
         hintBtn: '💡 Load Hint',
         starterBtn: '↺ Starter Code',
         quickCmdTitle: 'Quick Commands (Click to insert)',
-        quickCmdSub: 'Supports Python <code class="text-slate-300">for</code> &amp; <code class="text-slate-300">if</code>',
         forLoopChip: 'for loop',
-        codePlaceholder: '# Write your Python commands here...',
+        codePlaceholder: (langName) => `# Write your ${langName} commands here...`,
         runBtn: 'Run Code',
         stepBtn: 'Step',
         resetBtn: 'Reset',
         conceptLabel: 'Concept',
         replayBtn: 'Replay Level',
         nextBtn: 'Next Level →',
-        statusReady: 'Write Python commands on the right and press <strong>Run Code</strong> to guide Sammy!',
+        statusReady: (langName) => `Write <strong>${langName}</strong> commands on the right and press <strong>Run Code</strong> to guide Sammy!`,
         statusRunning: 'Sammy is swimming through your commands...',
-        statusHintLoaded: 'Hint code loaded! Press <strong>Run Code</strong> to watch how it solves the level.',
+        statusHintLoaded: (langName) => `${langName} hint code loaded! Press <strong>Run Code</strong> to watch how it solves the level.`,
         statusStarterRestored: 'Starter code restored.',
-        statusPythonError: (err) => `<strong>Python Error:</strong> ${err}`,
+        statusCodeError: (langName, err) => `<strong>${langName} Error:</strong> ${err}`,
         statusNoActions: 'No actions were executed! Try adding commands like <code>move(1)</code>.',
         statusSolved: (lines) => `<strong>Level Solved!</strong> Sammy caught every fish and reached the Harbor Buoy in <strong>${lines}</strong> lines of code.`,
         overlayMasterpiece: '3-Star Masterpiece!',
@@ -438,29 +567,29 @@
         levels: {
           1: {
             name: 'Arctic Channel',
-            conceptTitle: 'Sequence & Snake_Case Functions',
-            conceptText: 'Python commands run top-to-bottom without semicolons. Call move(steps) to swim forward, turn_right() or turn_left() to pivot 90°, and collect() when Sammy reaches a fish.',
+            conceptTitle: 'Sequence & Function Calls',
+            conceptText: 'Commands run from top to bottom. Call move(steps) to swim forward, turnRight()/turn_right() or turnLeft()/turn_left() to pivot 90°, and collect() when Sammy reaches a fish.',
             goalText: 'Catch the silver fish in the channel and swim to the floating Harbor Buoy.',
             starterCode: `# Swim 3 water tiles East to the fish\nmove(3)\ncollect()\n\n# Now turn South and swim to the Harbor Buoy!\n`
           },
           2: {
             name: 'Iceberg Slalom',
             conceptTitle: 'Left & Right Turns',
-            conceptText: 'Plan your route carefully around floating ice floes! Combine move(steps), turn_right(), and turn_left() in sequence.',
+            conceptText: 'Plan your route carefully around floating ice floes! Combine move(steps), right turns, and left turns in sequence.',
             goalText: 'Navigate around the two ice floes, catch both fish, and reach the Harbor Buoy.',
             starterCode: `# Swim past the first ice floe to catch the first fish\nmove(2)\nturn_right()\nmove(2)\ncollect()\n# Keep going to the second fish and Harbor Buoy!\n`
           },
           3: {
             name: 'Twin Harbors Cove',
             conceptTitle: 'Multi-Step Planning',
-            conceptText: 'You can pass larger numbers into move(steps)—like move(4)—to swim multiple water tiles in a single line of Python.',
+            conceptText: 'You can pass larger numbers into move(steps)—like move(4)—to swim multiple water tiles in a single line.',
             goalText: 'Swim around the central glacier island to gather all 3 fish before docking at the Harbor Buoy.',
             starterCode: `# Swim along the top channel first\nmove(4)\ncollect()\nturn_right()\n# Continue around the island!\n`
           },
           4: {
             name: 'Frostbite U-Turn',
             conceptTitle: '180-Degree Pivots',
-            conceptText: 'To turn around in a dead-end cove after grabbing a fish, call turn_right() twice (or turn_left() twice).',
+            conceptText: 'To turn around in a dead-end cove after grabbing a fish, call turnRight()/turn_right() twice (or turnLeft()/turn_left() twice).',
             goalText: 'Duck into the upper cove for the golden fish, turn around, and collect the lower fish.',
             starterCode: `# Grab the fish in the upper cove, then U-turn!\nmove(2)\nturn_left()\nmove(1)\ncollect()\n`
           },
@@ -473,15 +602,15 @@
           },
           6: {
             name: 'Ice Floe Zigzag',
-            conceptTitle: 'Python for Loops & Indentation',
-            conceptText: 'Notice the repeating zigzag channel! Use a Python loop: for i in range(3): and indent all commands inside the loop with 2 or 4 spaces to earn 3 stars.',
+            conceptTitle: 'for Loops & Blocks',
+            conceptText: 'Notice the repeating zigzag channel! Use a 3-iteration for loop to repeat the movement pattern and earn 3 stars.',
             goalText: 'Catch all 3 fish swimming along the ice-floe zigzag and reach the Harbor Buoy.',
             starterCode: `# Repeat the water-channel zigzag 3 times:\nfor i in range(3):\n  collect()\n  move(1)\n  # Turn, swim South, and face East again\n  `
           },
           7: {
             name: 'Polar Straightaway',
             conceptTitle: 'Loops with Multiple Actions',
-            conceptText: 'Instead of writing move(1) and collect() four times, put both indented inside for i in range(4):!',
+            conceptText: 'Instead of writing move(1) and collect() four times, put both inside a 4-iteration for loop!',
             goalText: 'Sweep all 4 fish lined up in the straight Arctic trench using a single for loop.',
             starterCode: `# Use a for loop to swim 4 tiles and collect each fish\nfor i in range(4):\n  `
           },
@@ -501,64 +630,64 @@
           },
           10: {
             name: 'Shrinking Spiral',
-            conceptTitle: 'Using range(start, stop, step)',
-            conceptText: 'Python’s range(4, 0, -1) counts backwards: 4, 3, 2, 1! Use the loop variable steps inside move(steps).',
+            conceptTitle: 'Counting Down in Loops',
+            conceptText: 'Count backwards from 4 down to 1 (4, 3, 2, 1) and pass the loop variable into move(steps)!',
             goalText: 'Spiral inward along paths of length 4, 3, 2, and 1 to reach the center Harbor Buoy.',
             starterCode: `# Count backwards from 4 down to 1!\nfor steps in range(4, 0, -1):\n  move(steps)\n  collect()\n  `
           },
           11: {
             name: 'Growing Currents',
-            conceptTitle: 'Counting Up with range(1, 5)',
-            conceptText: 'range(1, 5) produces 1, 2, 3, 4. Pass the loop variable i directly into move(i) to swim farther each turn!',
+            conceptTitle: 'Counting Up from 1 to 4',
+            conceptText: 'Loop from 1 to 4 and pass the loop variable i directly into move(i) to swim farther each turn!',
             goalText: 'Ride the expanding spiral currents (1, 2, 3, then 4 tiles) to catch 4 fish and dock.',
             starterCode: `# Swim 1, then 2, then 3, then 4 tiles!\nfor i in range(1, 5):\n  move(i)\n  `
           },
           12: {
             name: 'Glacier Lagoon',
-            conceptTitle: 'Conditionals with if is_blocked():',
-            conceptText: 'Combine a loop with if is_blocked(): followed by an indented turn_right() so Sammy automatically turns clockwise whenever an ice floe blocks the water ahead!',
+            conceptTitle: 'Conditionals with isBlocked / is_blocked',
+            conceptText: 'Combine a loop with an if check on isBlocked()/is_blocked() so Sammy automatically turns clockwise whenever an ice floe blocks the water ahead!',
             goalText: 'Swim around the glacier spiral, catch all 3 fish, and reach the Harbor Buoy.',
-            starterCode: `# Swim 12 tiles through the glacier lagoon.\n# Whenever is_blocked() is True, turn right!\nfor i in range(12):\n  collect()\n  if is_blocked():\n    # Add indented turn command here\n  move(1)`
+            starterCode: `# Swim 12 tiles through the glacier lagoon.\n# Whenever blocked, turn right!\nfor i in range(12):\n  collect()\n  if is_blocked():\n    # Add turn command here\n  move(1)`
           },
           13: {
             name: 'Counter-Clockwise Canyon',
             conceptTitle: 'Adapting Sensor Logic',
-            conceptText: 'This canyon spirals counter-clockwise! Check if is_blocked(): and call turn_left() instead of turn_right().',
+            conceptText: 'This canyon spirals counter-clockwise! Check isBlocked()/is_blocked() and turn left instead of right.',
             goalText: 'Follow the winding left-turning canyon for 13 steps to gather 4 fish and dock.',
             starterCode: `for step in range(13):\n  collect()\n  if is_blocked():\n    # Which direction turns counter-clockwise?\n  move(1)`
           },
           14: {
             name: 'while Loop Explorer',
             conceptTitle: 'Conditional while Loops',
-            conceptText: 'A while not is_blocked(): loop keeps swimming forward until Sammy meets an ice floe—no manual tile counting needed!',
-            goalText: 'Use while not is_blocked(): to glide across two long Arctic channels and collect both fish.',
+            conceptText: 'A while (!isBlocked()) / while not is_blocked(): loop keeps swimming forward until Sammy meets an ice floe—no manual tile counting needed!',
+            goalText: 'Use a while loop to glide across two long Arctic channels and collect both fish.',
             starterCode: `# Swim forward until an ice floe blocks the path\nwhile not is_blocked():\n  move(1)\ncollect()\nturn_right()\n# Now glide down the second channel!\n`
           },
           15: {
             name: 'Bouncing Icebreaker',
             conceptTitle: 'Nested while Inside for',
-            conceptText: 'Combine a for leg in range(4): loop with an inner while not is_blocked(): loop to sprint across corridors of varying lengths!',
+            conceptText: 'Combine a 4-leg for loop with an inner while loop to sprint across corridors of varying lengths!',
             goalText: 'Bounce from wall to wall across 4 corridors of different lengths to collect 4 fish.',
             starterCode: `for leg in range(4):\n  while not is_blocked():\n    move(1)\n  collect()\n  # Turn toward the next open corridor!\n  `
           },
           16: {
             name: 'Helper Function Bay',
-            conceptTitle: 'Defining Functions with def',
-            conceptText: 'Define your own reusable Python command with def grab_and_advance(): and call it whenever you want!',
+            conceptTitle: 'Defining Helper Functions',
+            conceptText: 'Define your own reusable function/method (def in Python, function in JS, void in C++/Java/C#) and call it whenever you want!',
             goalText: 'Create a helper function to collect a fish and swim 2 tiles, then call it 3 times.',
             starterCode: `def grab_and_advance():\n  collect()\n  move(2)\n\n# Call your new function 3 times!\ngrab_and_advance()\n`
           },
           17: {
             name: 'Twin Coves Expedition',
             conceptTitle: 'Reusable Sub-Routines',
-            conceptText: 'Write a function def clear_cove(): that swims into a side cove, collects the fish, turns around, and returns to the main channel.',
-            goalText: 'Use a custom clear_cove() function to loot both northern coves before swimming to the buoy.',
+            conceptText: 'Write a helper function that swims into a side cove, collects the fish, turns around, and returns to the main channel.',
+            goalText: 'Use a custom cove-clearing function to loot both northern coves before swimming to the buoy.',
             starterCode: `def clear_cove():\n  turn_left()\n  move(2)\n  collect()\n  turn_right()\n  turn_right()\n  move(2)\n  turn_left()\n\n# Swim East and clear both coves!\nmove(2)\nclear_cove()\n`
           },
           18: {
             name: 'Zigzag Function Bridge',
-            conceptTitle: 'Combining def and for',
-            conceptText: 'Functions make loops super readable! Define def step_zigzag(): once, then call it inside a short for loop.',
+            conceptTitle: 'Combining Functions and Loops',
+            conceptText: 'Functions make loops super readable! Define your zigzag step function once, then call it inside a short for loop.',
             goalText: 'Traverse the 4-tier diagonal ice bridge using a clean helper function and a loop.',
             starterCode: `def step_zigzag():\n  collect()\n  move(1)\n  turn_right()\n  move(1)\n  turn_left()\n\n# Repeat step_zigzag() 4 times!\n`
           },
@@ -572,7 +701,7 @@
           20: {
             name: 'Grand Arctic Gauntlet',
             conceptTitle: 'Master Challenge: Loops, Sensors & Functions',
-            conceptText: 'Put everything together! Combine loops, is_blocked() checks, and turns to conquer the final Arctic maze in 10 lines or fewer.',
+            conceptText: 'Put everything together! Combine loops, obstacle checks, and turns to conquer the final Arctic maze.',
             goalText: 'Navigate the Grand Arctic Gauntlet, catch all 5 fish, and dock at the final Harbor Buoy!',
             starterCode: `# Final Challenge! Guide Sammy through the outer ring and inner lagoon.\nfor i in range(18):\n  collect()\n  if is_blocked():\n    turn_right()\n  move(1)`
           }
@@ -580,6 +709,13 @@
       },
       tr: {
         langBtn: 'English',
+        resetProgressBtn: 'İlerlemeyi Sıfırla',
+        resetModalTitle: 'Tüm İlerleme Sıfırlansın mı?',
+        resetModalDesc: 'Kazanılan tüm yıldızlar silinecek ve 2–20. seviyeler yeniden kilitlenecek.',
+        resetModalCancel: 'İptal',
+        resetModalConfirm: 'Evet, Sıfırla',
+        progressResetDone: 'Tüm ilerleme sıfırlandı! Sonraki seviyelerin kilidini açmak için Seviye 1’i tamamla.',
+        levelLockedMsg: (lvlNum) => `Seviye ${lvlNum} kilitli! Kilidi açmak için önce Seviye ${lvlNum - 1}’i tamamla.`,
         subtitle: 'Fok Sammy’ye açık sularda yol göstererek balıkları topla ve liman şamandırasına ulaş',
         levelPrefix: 'Seviye',
         levelPill: 'Svy',
@@ -590,20 +726,19 @@
         hintBtn: '💡 İpucunu Yükle',
         starterBtn: '↺ Başlangıç Kodu',
         quickCmdTitle: 'Hızlı Komutlar (Eklemek için tıkla)',
-        quickCmdSub: 'Python <code class="text-slate-300">for</code> ve <code class="text-slate-300">if</code> destekler',
         forLoopChip: 'for döngüsü',
-        codePlaceholder: '# Python komutlarını buraya yaz...',
+        codePlaceholder: (langName) => `# ${langName} komutlarını buraya yaz...`,
         runBtn: 'Kodu Çalıştır',
         stepBtn: 'Adım At',
         resetBtn: 'Sıfırla',
         conceptLabel: 'Kavram',
         replayBtn: 'Tekrar Oyna',
         nextBtn: 'Sonraki Seviye →',
-        statusReady: 'Sağ tarafa Python komutlarını yaz ve Sammy’yi yönlendirmek için <strong>Kodu Çalıştır</strong>’a bas!',
+        statusReady: (langName) => `Sağ tarafa <strong>${langName}</strong> komutlarını yaz ve Sammy’yi yönlendirmek için <strong>Kodu Çalıştır</strong>’a bas!`,
         statusRunning: 'Sammy yazdığın komutlarla yüzüyor...',
-        statusHintLoaded: 'İpucu kodu yüklendi! Nasıl çözüldüğünü izlemek için <strong>Kodu Çalıştır</strong>’a bas.',
+        statusHintLoaded: (langName) => `${langName} ipucu kodu yüklendi! Nasıl çözüldüğünü izlemek için <strong>Kodu Çalıştır</strong>’a bas.`,
         statusStarterRestored: 'Başlangıç kodu geri yüklendi.',
-        statusPythonError: (err) => `<strong>Python Hatası:</strong> ${err}`,
+        statusCodeError: (langName, err) => `<strong>${langName} Hatası:</strong> ${err}`,
         statusNoActions: 'Hiçbir komut çalıştırılmadı! <code>move(1)</code> gibi komutlar eklemeyi dene.',
         statusSolved: (lines) => `<strong>Seviye Tamamlandı!</strong> Sammy tüm balıkları yakaladı ve <strong>${lines}</strong> satır kodla Liman Şamandırasına ulaştı.`,
         overlayMasterpiece: '3 Yıldızlı Şaheser!',
@@ -620,28 +755,28 @@
           1: {
             name: 'Kutup Kanalı',
             conceptTitle: 'Sıralı Komutlar ve Fonksiyonlar',
-            conceptText: 'Python komutları noktalı virgül olmadan yukarıdan aşağıya çalışır. İleri yüzmek için move(steps), 90° dönmek için turn_right() veya turn_left(), balığı yakalamak için collect() kullan.',
+            conceptText: 'Komutlar yukarıdan aşağıya çalışır. İleri yüzmek için move(steps), 90° dönmek için turnRight()/turn_right() veya turnLeft()/turn_left(), balığı yakalamak için collect() kullan.',
             goalText: 'Kanaldaki gümüş balığı yakala ve yüzen Liman Şamandırasına yüz.',
             starterCode: `# Balığa ulaşmak için Doğu yönünde 3 kare yüz\nmove(3)\ncollect()\n\n# Şimdi Güneye dön ve Liman Şamandırasına yüz!\n`
           },
           2: {
             name: 'Buzdağı Slalomu',
             conceptTitle: 'Sağa ve Sola Dönüşler',
-            conceptText: 'Yüzen buz kütlelerinin etrafından rotanı dikkatlice planla! move(steps), turn_right() ve turn_left() komutlarını sırayla birleştir.',
+            conceptText: 'Yüzen buz kütlelerinin etrafından rotanı dikkatlice planla! move(steps), sağa ve sola dönüş komutlarını sırayla birleştir.',
             goalText: 'İki buz kütlesinin etrafından dolaş, iki balığı da yakala ve Liman Şamandırasına ulaş.',
             starterCode: `# İlk balığı yakalamak için ilk buz kütlesini geç\nmove(2)\nturn_right()\nmove(2)\ncollect()\n# İkinci balığa ve şamandıraya doğru devam et!\n`
           },
           3: {
             name: 'İkiz Liman Koyu',
             conceptTitle: 'Çok Adımlı Planlama',
-            conceptText: 'Tek bir Python satırında birden fazla su karesi yüzmek için move(4) gibi daha büyük sayılar kullanabilirsin.',
+            conceptText: 'Tek bir satırda birden fazla su karesi yüzmek için move(4) gibi daha büyük sayılar kullanabilirsin.',
             goalText: 'Liman Şamandırasına yanaşmadan önce ortadaki buzul adasının etrafından yüzerek 3 balığı da topla.',
             starterCode: `# Önce üst kanal boyunca yüz\nmove(4)\ncollect()\nturn_right()\n# Adanın etrafından devam et!\n`
           },
           4: {
             name: 'Buzul U-Dönüşü',
             conceptTitle: '180 Derece Dönüşler',
-            conceptText: 'Çıkmaz bir koyda balığı aldıktan sonra geri dönmek için iki kez turn_right() (veya iki kez turn_left()) çağır.',
+            conceptText: 'Çıkmaz bir koyda balığı aldıktan sonra geri dönmek için iki kez sağa veya iki kez sola dön.',
             goalText: 'Altın balık için üst koya gir, geri dön ve alt kanaldaki balığı da topla.',
             starterCode: `# Üst koydaki balığı al, sonra U-dönüşü yap!\nmove(2)\nturn_left()\nmove(1)\ncollect()\n`
           },
@@ -654,15 +789,15 @@
           },
           6: {
             name: 'Buz Kütlesi Zikzağı',
-            conceptTitle: 'Python for Döngüleri ve Girinti',
-            conceptText: 'Tekrarlanan zikzak kanalına dikkat et! 3 yıldız kazanmak için for i in range(3): döngüsünü kullan ve döngü içindeki komutları 2 veya 4 boşluk girintile.',
+            conceptTitle: 'for Döngüleri ve Bloklar',
+            conceptText: 'Tekrarlanan zikzak kanalına dikkat et! 3 yıldız kazanmak için 3 adımlı bir for döngüsü kullan.',
             goalText: 'Buz kütlesi zikzağı boyunca yüzen 3 balığı da yakala ve Liman Şamandırasına ulaş.',
             starterCode: `# Su kanalı zikzağını 3 kez tekrarla:\nfor i in range(3):\n  collect()\n  move(1)\n  # Dön, Güneye yüz ve tekrar Doğuya bak\n  `
           },
           7: {
             name: 'Kutup Düzlüğü',
             conceptTitle: 'Çok Komutlu Döngüler',
-            conceptText: 'move(1) ve collect() komutlarını dört kez yazmak yerine ikisini de for i in range(4): içine girintili olarak yaz!',
+            conceptText: 'move(1) ve collect() komutlarını dört kez yazmak yerine ikisini de 4 tekrarlı bir for döngüsü içine koy!',
             goalText: 'Tek bir for döngüsü kullanarak düz Kutup kanalında sıralanan 4 balığı da topla.',
             starterCode: `# 4 kare yüzmek ve her balığı toplamak için for döngüsü kullan\nfor i in range(4):\n  `
           },
@@ -682,64 +817,64 @@
           },
           10: {
             name: 'Daralan Sarmal',
-            conceptTitle: 'range(başlangıç, bitiş, adım) Kullanımı',
-            conceptText: 'Python’da range(4, 0, -1) geriye doğru sayar: 4, 3, 2, 1! Döngü değişkeni steps’i move(steps) içinde kullan.',
+            conceptTitle: 'Döngülerde Geriye Sayma',
+            conceptText: '4’ten 1’e doğru geriye say (4, 3, 2, 1) ve döngü değişkenini move(steps) içine ver!',
             goalText: 'Ortadaki Liman Şamandırasına ulaşmak için 4, 3, 2 ve 1 karelik yollarla içe doğru sarmal çiz.',
             starterCode: `# 4'ten 1'e doğru geriye say!\nfor steps in range(4, 0, -1):\n  move(steps)\n  collect()\n  `
           },
           11: {
             name: 'Büyüyen Akıntılar',
-            conceptTitle: 'range(1, 5) ile İleri Sayma',
-            conceptText: 'range(1, 5) ifadesi 1, 2, 3, 4 üretir. Her dönüşte daha uzağa yüzmek için i değişkenini doğrudan move(i) içine ver!',
+            conceptTitle: '1’den 4’e İleri Sayma',
+            conceptText: '1’den 4’e kadar döngü kur ve her dönüşte daha uzağa yüzmek için i değişkenini move(i) içine ver!',
             goalText: '4 balığı yakalamak ve yanaşmak için genişleyen sarmal akıntıları (1, 2, 3, 4 kare) takip et.',
             starterCode: `# Önce 1, sonra 2, sonra 3, sonra 4 kare yüz!\nfor i in range(1, 5):\n  move(i)\n  `
           },
           12: {
             name: 'Buzul Lagünü',
-            conceptTitle: 'if is_blocked(): ile Koşullar',
-            conceptText: 'Döngüyü if is_blocked(): ve girintili turn_right() ile birleştir; böylece önündeki suyu bir buz kütlesi kapattığında Sammy otomatik olarak saat yönünde dönsün!',
+            conceptTitle: 'isBlocked / is_blocked ile Koşullar',
+            conceptText: 'Döngüyü if ile birleştir; böylece önündeki suyu bir buz kütlesi kapattığında Sammy otomatik olarak saat yönünde dönsün!',
             goalText: 'Buzul sarmalının etrafından yüz, 3 balığı da yakala ve Liman Şamandırasına ulaş.',
-            starterCode: `# Buzul lagününde 12 kare yüz.\n# is_blocked() True olduğunda sağa dön!\nfor i in range(12):\n  collect()\n  if is_blocked():\n    # Girintili dönüş komutunu buraya ekle\n  move(1)`
+            starterCode: `# Buzul lagününde 12 kare yüz.\n# Önü kapalı olduğunda sağa dön!\nfor i in range(12):\n  collect()\n  if is_blocked():\n    # Dönüş komutunu buraya ekle\n  move(1)`
           },
           13: {
             name: 'Saat Yönünün Tersi Kanyon',
             conceptTitle: 'Sensör Mantığını Uyarlama',
-            conceptText: 'Bu kanyon saat yönünün tersine kıvrılıyor! if is_blocked(): kontrolünü yap ve turn_right() yerine turn_left() çağır.',
+            conceptText: 'Bu kanyon saat yönünün tersine kıvrılıyor! Önü kapalıysa sağa yerine sola dön.',
             goalText: '4 balığı toplamak ve yanaşmak için sola dönen kanyonu 13 adım boyunca takip et.',
             starterCode: `for step in range(13):\n  collect()\n  if is_blocked():\n    # Saat yönünün tersine hangi komut döndürür?\n  move(1)`
           },
           14: {
             name: 'while Döngüsü Kaşifi',
             conceptTitle: 'Koşullu while Döngüleri',
-            conceptText: 'while not is_blocked(): döngüsü Sammy bir buz kütlesiyle karşılaşana kadar ileri yüzmeye devam eder—kare saymaya gerek kalmaz!',
-            goalText: 'İki uzun Kutup kanalını geçmek ve iki balığı da toplamak için while not is_blocked(): kullan.',
+            conceptText: 'while (!isBlocked()) / while not is_blocked(): döngüsü Sammy bir buz kütlesiyle karşılaşana kadar ileri yüzmeye devam eder!',
+            goalText: 'İki uzun Kutup kanalını geçmek ve iki balığı da toplamak için while döngüsü kullan.',
             starterCode: `# Bir buz kütlesi yolu kapatana kadar ileri yüz\nwhile not is_blocked():\n  move(1)\ncollect()\nturn_right()\n# Şimdi ikinci kanaldan aşağı süzül!\n`
           },
           15: {
             name: 'Seken Buzkıran',
             conceptTitle: 'for İçinde İç İçe while',
-            conceptText: 'Farklı uzunluklardaki koridorları hızla geçmek için for leg in range(4): döngüsünü içteki while not is_blocked(): döngüsüyle birleştir!',
+            conceptText: 'Farklı uzunluklardaki koridorları hızla geçmek için 4 turluk for döngüsünü içteki while döngüsüyle birleştir!',
             goalText: '4 balığı toplamak için farklı uzunluktaki 4 koridorda duvardan duvara sek.',
             starterCode: `for leg in range(4):\n  while not is_blocked():\n    move(1)\n  collect()\n  # Bir sonraki açık koridora dön!\n  `
           },
           16: {
             name: 'Yardımcı Fonksiyon Koyu',
-            conceptTitle: 'def ile Fonksiyon Tanımlama',
-            conceptText: 'def grab_and_advance(): ile kendi yeniden kullanılabilir Python komutunu tanımla ve istediğin zaman çağır!',
+            conceptTitle: 'Yardımcı Fonksiyon Tanımlama',
+            conceptText: 'Kendi yeniden kullanılabilir fonksiyonunu/metodunu tanımla (Python’da def, JS’de function, C++/Java/C#’ta void) ve istediğin zaman çağır!',
             goalText: 'Bir balığı toplayıp 2 kare yüzen bir yardımcı fonksiyon yaz ve onu 3 kez çağır.',
             starterCode: `def grab_and_advance():\n  collect()\n  move(2)\n\n# Yeni fonksiyonunu 3 kez çağır!\ngrab_and_advance()\n`
           },
           17: {
             name: 'İkiz Koylar Keşfi',
             conceptTitle: 'Yeniden Kullanılabilir Alt Programlar',
-            conceptText: 'Yan koya yüzüp balığı toplayan, geri dönüp ana kanala çıkan def clear_cove(): fonksiyonunu yaz.',
-            goalText: 'Şamandıraya yüzmeden önce iki kuzey koyundaki balıkları toplamak için clear_cove() fonksiyonunu kullan.',
+            conceptText: 'Yan koya yüzüp balığı toplayan, geri dönüp ana kanala çıkan bir fonksiyon yaz.',
+            goalText: 'Şamandıraya yüzmeden önce iki kuzey koyundaki balıkları toplamak için özel fonksiyonunu kullan.',
             starterCode: `def clear_cove():\n  turn_left()\n  move(2)\n  collect()\n  turn_right()\n  turn_right()\n  move(2)\n  turn_left()\n\n# Doğuya yüz ve her iki koyu temizle!\nmove(2)\nclear_cove()\n`
           },
           18: {
             name: 'Zikzak Fonksiyon Köprüsü',
-            conceptTitle: 'def ve for Birlikteliği',
-            conceptText: 'Fonksiyonlar döngüleri çok okunaklı yapar! def step_zigzag(): fonksiyonunu bir kez tanımla, sonra kısa bir for döngüsü içinde çağır.',
+            conceptTitle: 'Fonksiyon ve Döngü Birlikteliği',
+            conceptText: 'Fonksiyonlar döngüleri çok okunaklı yapar! Zikzak adım fonksiyonunu bir kez tanımla, sonra kısa bir for döngüsü içinde çağır.',
             goalText: 'Temiz bir yardımcı fonksiyon ve döngü kullanarak 4 basamaklı çapraz buz köprüsünü geç.',
             starterCode: `def step_zigzag():\n  collect()\n  move(1)\n  turn_right()\n  move(1)\n  turn_left()\n\n# step_zigzag() fonksiyonunu 4 kez tekrarla!\n`
           },
@@ -753,7 +888,7 @@
           20: {
             name: 'Büyük Kutup Sınavı',
             conceptTitle: 'Ustalık Görevi: Döngüler, Sensörler ve Fonksiyonlar',
-            conceptText: 'Öğrendiğin her şeyi birleştir! Son Kutup labirentini 10 satır veya daha azında fethetmek için döngüleri, is_blocked() kontrollerini ve dönüşleri bir arada kullan.',
+            conceptText: 'Öğrendiğin her şeyi birleştir! Son Kutup labirentini fethetmek için döngüleri, engel kontrollerini ve dönüşleri bir arada kullan.',
             goalText: 'Büyük Kutup Sınavını geç, 5 balığı da yakala ve son Liman Şamandırasına yanaş!',
             starterCode: `# Final Görevi! Dış halkadan ve iç lagünden Sammy'ye yol göster.\nfor i in range(18):\n  collect()\n  if is_blocked():\n    turn_right()\n  move(1)`
           }
@@ -763,6 +898,135 @@
 
     function t() {
       return I18N[currentLang];
+    }
+
+    function convertPythonSnippetToProgLang(pyCode, progLang) {
+      if (progLang === 'python') return pyCode;
+      const isTyped = progLang === 'cpp' || progLang === 'c' || progLang === 'java' || progLang === 'csharp';
+      const isCSharp = progLang === 'csharp';
+      const lines = pyCode.split('\n');
+      const indentStack = [0];
+      const out = [];
+
+      for (let i = 0; i < lines.length; i++) {
+        const raw = lines[i];
+        const trimmed = raw.trim();
+        const indent = raw.length - raw.trimStart().length;
+        const pad = ' '.repeat(indent);
+
+        if (!trimmed) {
+          while (indentStack.length > 1 && i + 1 < lines.length) {
+            const nextTrimmed = lines[i + 1].trim();
+            const nextIndent = lines[i + 1].length - lines[i + 1].trimStart().length;
+            if (nextTrimmed && nextIndent < indentStack[indentStack.length - 1]) {
+              indentStack.pop();
+              out.push(' '.repeat(indentStack[indentStack.length - 1]) + '}');
+            } else {
+              break;
+            }
+          }
+          out.push('');
+          continue;
+        }
+
+        while (indent < indentStack[indentStack.length - 1]) {
+          indentStack.pop();
+          out.push(' '.repeat(indentStack[indentStack.length - 1]) + '}');
+        }
+
+        if (trimmed.startsWith('#')) {
+          out.push(pad + '//' + trimmed.slice(1));
+          continue;
+        }
+
+        const commentIdx = trimmed.indexOf(' #');
+        const codePart = commentIdx !== -1 ? trimmed.slice(0, commentIdx).trim() : trimmed;
+        const commentPart = commentIdx !== -1 ? ' //' + trimmed.slice(commentIdx + 2) : '';
+
+        const mapCalls = (s) => isCSharp
+          ? s
+              .replace(/\bmove\b/g, 'Move')
+              .replace(/\bcollect\b/g, 'Collect')
+              .replace(/\bturn_left\b/g, 'TurnLeft')
+              .replace(/\bturn_right\b/g, 'TurnRight')
+              .replace(/\bis_blocked\b/g, 'IsBlocked')
+              .replace(/\bgrab_and_advance\b/g, 'GrabAndAdvance')
+              .replace(/\bclear_cove\b/g, 'ClearCove')
+              .replace(/\bstep_zigzag\b/g, 'StepZigzag')
+          : s
+              .replace(/\bturn_left\b/g, 'turnLeft')
+              .replace(/\bturn_right\b/g, 'turnRight')
+              .replace(/\bis_blocked\b/g, 'isBlocked')
+              .replace(/\bgrab_and_advance\b/g, 'grabAndAdvance')
+              .replace(/\bclear_cove\b/g, 'clearCove')
+              .replace(/\bstep_zigzag\b/g, 'stepZigzag');
+
+        const forMatch = codePart.match(/^for\s+(\w+)\s+in\s+range\(([^)]+)\)\s*:$/);
+        const whileMatch = codePart.match(/^while\s+(.+)\s*:$/);
+        const ifMatch = codePart.match(/^if\s+(.+)\s*:$/);
+        const defMatch = codePart.match(/^def\s+(\w+)\s*\(([^)]*)\)\s*:$/);
+
+        if (forMatch) {
+          const v = forMatch[1];
+          const args = forMatch[2].split(',').map(a => a.trim());
+          const decl = isTyped ? 'int' : 'let';
+          let header = '';
+          if (args.length === 1) {
+            header = `for (${decl} ${v} = 0; ${v} < ${args[0]}; ${v}++) {`;
+          } else if (args.length === 2) {
+            header = `for (${decl} ${v} = ${args[0]}; ${v} < ${args[1]}; ${v}++) {`;
+          } else {
+            const step = Number(args[2]);
+            const cmp = step < 0 ? '>' : '<';
+            const upd = step === -1 ? `${v}--` : step === 1 ? `${v}++` : `${v} += ${args[2]}`;
+            header = `for (${decl} ${v} = ${args[0]}; ${v} ${cmp} ${args[1]}; ${upd}) {`;
+          }
+          out.push(pad + header + commentPart);
+          indentStack.push(indent + 2);
+        } else if (whileMatch) {
+          let cond = mapCalls(whileMatch[1]).replace(/\bnot\s+/g, '!');
+          out.push(`${pad}while (${cond}) {${commentPart}`);
+          indentStack.push(indent + 2);
+        } else if (ifMatch) {
+          let cond = mapCalls(ifMatch[1]).replace(/\bnot\s+/g, '!');
+          out.push(`${pad}if (${cond}) {${commentPart}`);
+          indentStack.push(indent + 2);
+        } else if (defMatch) {
+          const fn = mapCalls(defMatch[1]);
+          const retType = isTyped ? 'void' : 'function';
+          out.push(`${pad}${retType} ${fn}(${defMatch[2]}) {${commentPart}`);
+          indentStack.push(indent + 2);
+        } else {
+          out.push(`${pad}${mapCalls(codePart)};${commentPart}`);
+        }
+      }
+
+      while (indentStack.length > 1) {
+        indentStack.pop();
+        out.push(' '.repeat(indentStack[indentStack.length - 1]) + '}');
+      }
+
+      if (progLang === 'cpp') {
+        return `#include <iostream>\nusing namespace std;\n\n${out.join('\n')}`;
+      }
+      if (progLang === 'c') {
+        return `#include <stdio.h>\n#include <stdbool.h>\n\n${out.join('\n')}`;
+      }
+      if (progLang === 'java') {
+        return `// Solution.java\n${out.join('\n')}`;
+      }
+      if (progLang === 'csharp') {
+        return `using System;\n\n${out.join('\n')}`;
+      }
+      return out.join('\n');
+    }
+
+    function getLevelStarterCode(lvl) {
+      return convertPythonSnippetToProgLang(t().levels[lvl.id].starterCode, currentProgLang);
+    }
+
+    function getLevelHintCode(lvl) {
+      return convertPythonSnippetToProgLang(lvl.hintCode, currentProgLang);
     }
 
     const LEVELS = [
@@ -1064,35 +1328,58 @@
     ];
 
     // -------------------------------------------------------------------------
-    // 2. DOM ELEMENTS & APPLICATION STATE
+    // 2. DOM REFERENCES & APPLICATION STATE
     // -------------------------------------------------------------------------
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
+
+    const headerSubtitle = document.getElementById('headerSubtitle');
     const totalStarsText = document.getElementById('totalStarsText');
+    const resetProgressBtn = document.getElementById('resetProgressBtn');
+    const resetProgressLabel = document.getElementById('resetProgressLabel');
+    const resetConfirmModal = document.getElementById('resetConfirmModal');
+    const resetModalTitle = document.getElementById('resetModalTitle');
+    const resetModalDesc = document.getElementById('resetModalDesc');
+    const cancelResetProgressBtn = document.getElementById('cancelResetProgressBtn');
+    const confirmResetProgressBtn = document.getElementById('confirmResetProgressBtn');
     const langToggleBtn = document.getElementById('langToggleBtn');
     const langToggleLabel = document.getElementById('langToggleLabel');
-    const headerSubtitle = document.getElementById('headerSubtitle');
+    const levelSelectDropdown = document.getElementById('levelSelectDropdown');
     const prevLevelBtn = document.getElementById('prevLevelBtn');
     const nextLevelBtn = document.getElementById('nextLevelBtn');
-    const levelSelectDropdown = document.getElementById('levelSelectDropdown');
+
     const levelBadge = document.getElementById('levelBadge');
     const levelTitle = document.getElementById('levelTitle');
     const levelGoalText = document.getElementById('levelGoalText');
     const starDisplay = document.getElementById('starDisplay');
     const parLinesText = document.getElementById('parLinesText');
     const fishLabelText = document.getElementById('fishLabelText');
-    const stepsLabelText = document.getElementById('stepsLabelText');
-    const speedLabelTitle = document.getElementById('speedLabelTitle');
     const bananaCounter = document.getElementById('bananaCounter');
+    const stepsLabelText = document.getElementById('stepsLabelText');
     const stepCounter = document.getElementById('stepCounter');
+    const speedLabelTitle = document.getElementById('speedLabelTitle');
     const speedSlider = document.getElementById('speedSlider');
     const speedLabel = document.getElementById('speedLabel');
+
     const statusBanner = document.getElementById('statusBanner');
     const statusIcon = document.getElementById('statusIcon');
     const statusMessage = document.getElementById('statusMessage');
-    const conceptCard = document.getElementById('conceptCard');
+
+    const canvasOverlay = document.getElementById('canvasOverlay');
+    const overlayEmoji = document.getElementById('overlayEmoji');
+    const overlayTitle = document.getElementById('overlayTitle');
+    const overlayStars = document.getElementById('overlayStars');
+    const overlayDesc = document.getElementById('overlayDesc');
+    const overlayRetryBtn = document.getElementById('overlayRetryBtn');
+    const overlayNextBtn = document.getElementById('overlayNextBtn');
+
+    const editorFileName = document.getElementById('editorFileName');
     const quickCmdTitle = document.getElementById('quickCmdTitle');
-    const quickCmdSub = document.getElementById('quickCmdSub');
+    const chipMove = document.getElementById('chipMove');
+    const chipLeft = document.getElementById('chipLeft');
+    const chipRight = document.getElementById('chipRight');
+    const chipCollect = document.getElementById('chipCollect');
+    const chipBlocked = document.getElementById('chipBlocked');
     const chipForLoop = document.getElementById('chipForLoop');
 
     const codeInput = document.getElementById('codeInput');
@@ -1107,25 +1394,57 @@
     const resetBtnText = document.getElementById('resetBtnText');
     const hintBtn = document.getElementById('hintBtn');
     const starterBtn = document.getElementById('starterBtn');
+    const conceptCard = document.getElementById('conceptCard');
 
-    const canvasOverlay = document.getElementById('canvasOverlay');
-    const overlayEmoji = document.getElementById('overlayEmoji');
-    const overlayTitle = document.getElementById('overlayTitle');
-    const overlayStars = document.getElementById('overlayStars');
-    const overlayDesc = document.getElementById('overlayDesc');
-    const overlayRetryBtn = document.getElementById('overlayRetryBtn');
-    const overlayNextBtn = document.getElementById('overlayNextBtn');
-
+    const STORAGE_KEY = 'codeseal_completed_stars_v1';
     let currentLevelIndex = 0;
-    const completedStars = {}; // levelIndex -> stars (1..3)
+    const completedStars = {};
 
-    // Logical World State
+    function loadSavedProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          Object.keys(parsed).forEach(k => {
+            const idx = Number(k);
+            const val = Number(parsed[k]);
+            if (!isNaN(idx) && idx >= 0 && idx < LEVELS.length && val >= 1 && val <= 3) {
+              completedStars[idx] = val;
+            }
+          });
+        }
+      } catch (e) {
+        // Ignore storage errors in restricted environments
+      }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(completedStars));
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    function isLevelUnlocked(index) {
+      if (index <= 0) return true;
+      return (completedStars[index - 1] || 0) > 0;
+    }
+
+    function getHighestUnlockedIndex() {
+      let maxIdx = 0;
+      for (let i = 1; i < LEVELS.length; i++) {
+        if (isLevelUnlocked(i)) maxIdx = i;
+        else break;
+      }
+      return maxIdx;
+    }
+
     let world = null;
-
-    // Visual Tween State
     const visual = {
-      x: 1,
-      y: 1,
+      x: 0,
+      y: 0,
       angle: 0,
       bumpX: 0,
       bumpY: 0,
@@ -1133,104 +1452,203 @@
       particles: []
     };
 
-    // Execution Engine State
     const execution = {
       status: 'idle', // 'idle' | 'running' | 'paused' | 'won' | 'error'
       queue: [],
       currentAction: null,
       actionProgress: 0,
       stepCount: 0,
+      sourceLinesCount: 0,
       speedMultiplier: 1.0,
-      activeLine: null,
-      sourceLinesCount: 0
+      activeLine: null
     };
 
     // -------------------------------------------------------------------------
-    // 3. LEVEL INITIALIZATION & UI HELPERS
+    // 3. LEVEL PARSING, UI LOCALIZATION & STATE RESET
     // -------------------------------------------------------------------------
+    function parseLevelGrid(gridRows) {
+      const tiles = gridRows.map(row => row.trim().split(/\s+/));
+      const height = tiles.length;
+      const width = tiles[0].length;
+      const bananas = [];
+      let goal = { x: width - 2, y: height - 2 };
+
+      for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+          if (tiles[y][x] === 'B') {
+            bananas.push({ x, y, collected: false });
+          } else if (tiles[y][x] === 'G') {
+            goal = { x, y };
+          }
+        }
+      }
+
+      return { tiles, width, height, bananas, goal };
+    }
+
+    function updateTotalStarsBadge() {
+      const total = Object.values(completedStars).reduce((acc, v) => acc + v, 0);
+      totalStarsText.textContent = `${total} / ${LEVELS.length * 3}`;
+    }
+
+    function updateStarDisplay(stars) {
+      if (!stars) {
+        starDisplay.textContent = '☆☆☆';
+        starDisplay.className = 'text-lg tracking-widest text-slate-600 select-none';
+      } else {
+        starDisplay.textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+        starDisplay.className = 'text-lg tracking-widest text-amber-400 select-none';
+      }
+      updateTotalStarsBadge();
+    }
+
     function renderLevelSelector() {
       const tr = t();
       levelSelectDropdown.innerHTML = '';
-      let totalEarned = 0;
-
       LEVELS.forEach((lvl, idx) => {
-        const stars = completedStars[idx] || 0;
-        totalEarned += stars;
         const opt = document.createElement('option');
-        opt.value = String(idx);
-        const lvlName = tr.levels[lvl.id].name;
-        const starText = stars > 0 ? ` (${'★'.repeat(stars)})` : '';
-        opt.textContent = `${tr.levelPill} ${lvl.id}: ${lvlName}${starText}`;
-        if (idx === currentLevelIndex) {
-          opt.selected = true;
-        }
+        opt.value = idx;
+        const unlocked = isLevelUnlocked(idx);
+        const stars = completedStars[idx] || 0;
+        const starTag = stars > 0 ? ` (${'★'.repeat(stars)})` : '';
+        const lockPrefix = unlocked ? '' : '🔒 ';
+        opt.textContent = `${lockPrefix}${tr.levelPill} ${lvl.id}: ${tr.levels[lvl.id].name}${starTag}`;
+        opt.disabled = !unlocked;
+        if (idx === currentLevelIndex) opt.selected = true;
         levelSelectDropdown.appendChild(opt);
       });
-
-      if (totalStarsText) {
-        totalStarsText.textContent = `${totalEarned} / ${LEVELS.length * 3}`;
-      }
-      if (prevLevelBtn) {
-        prevLevelBtn.disabled = currentLevelIndex === 0;
-      }
-      if (nextLevelBtn) {
-        nextLevelBtn.disabled = currentLevelIndex === LEVELS.length - 1;
-      }
+      prevLevelBtn.disabled = currentLevelIndex === 0;
+      nextLevelBtn.disabled = currentLevelIndex === LEVELS.length - 1 || !isLevelUnlocked(currentLevelIndex + 1);
     }
 
-    function parseLevelGrid(rawRows) {
-      const tiles = [];
-      const bananas = [];
-      let goal = { x: 1, y: 1 };
+    function updateProgrammingLanguageUI() {
+      const meta = PROG_LANG_META[currentProgLang];
+      const tr = t();
+      editorFileName.textContent = meta.fileName;
+      codeInput.placeholder = tr.codePlaceholder(meta.label);
 
-      rawRows.forEach((rowStr, y) => {
-        const cells = rowStr.trim().split(/\s+/);
-        const row = [];
-        cells.forEach((cell, x) => {
-          if (cell === 'B') {
-            bananas.push({ x, y, collected: false });
-            row.push('.');
-          } else if (cell === 'G') {
-            goal = { x, y };
-            row.push('G');
-          } else {
-            row.push(cell);
-          }
-        });
-        tiles.push(row);
+      document.querySelectorAll('.prog-lang-btn').forEach(btn => {
+        const lang = btn.getAttribute('data-proglang');
+        const btnMeta = PROG_LANG_META[lang];
+        if (lang === currentProgLang) {
+          btn.className = `prog-lang-btn px-2 py-0.5 rounded-md text-[11px] font-bold transition border ${btnMeta.activeCls}`;
+        } else {
+          btn.className = 'prog-lang-btn px-2 py-0.5 rounded-md text-[11px] font-bold transition text-slate-400 hover:text-slate-200 border border-transparent';
+        }
       });
 
-      return {
-        width: tiles[0].length,
-        height: tiles.length,
-        tiles,
-        bananas,
-        goal
-      };
+      chipMove.textContent = meta.chips.move.label;
+      chipMove.setAttribute('data-insert', meta.chips.move.insert);
+      chipLeft.textContent = meta.chips.left.label;
+      chipLeft.setAttribute('data-insert', meta.chips.left.insert);
+      chipRight.textContent = meta.chips.right.label;
+      chipRight.setAttribute('data-insert', meta.chips.right.insert);
+      chipCollect.textContent = meta.chips.collect.label;
+      chipCollect.setAttribute('data-insert', meta.chips.collect.insert);
+      chipBlocked.textContent = meta.chips.blocked.label;
+      chipBlocked.setAttribute('data-insert', meta.chips.blocked.insert);
+      chipForLoop.textContent = meta.chips.loop[currentLang] || meta.chips.loop.en;
+      chipForLoop.setAttribute('data-insert', meta.chips.loop.insert);
     }
 
-    function loadLevel(index, keepCode = false) {
-      currentLevelIndex = index;
-      const lvl = LEVELS[index];
-      const lvlCopy = t().levels[lvl.id];
+    function applyStaticLanguageUI() {
+      const tr = t();
+      const lvl = LEVELS[currentLevelIndex];
+      const lvlText = tr.levels[lvl.id];
 
+      resetProgressLabel.textContent = tr.resetProgressBtn;
+      resetModalTitle.textContent = tr.resetModalTitle;
+      resetModalDesc.textContent = tr.resetModalDesc;
+      cancelResetProgressBtn.textContent = tr.resetModalCancel;
+      confirmResetProgressBtn.textContent = tr.resetModalConfirm;
+      langToggleLabel.textContent = tr.langBtn;
+      headerSubtitle.textContent = tr.subtitle;
+      levelBadge.textContent = `${tr.levelPrefix} ${lvl.id}`;
+      levelTitle.textContent = lvlText.name;
+      levelGoalText.textContent = lvlText.goalText;
+      parLinesText.textContent = tr.targetLines(lvl.parLines);
+      fishLabelText.textContent = tr.fish;
+      stepsLabelText.textContent = tr.steps;
+      speedLabelTitle.textContent = tr.speed;
+      hintBtn.textContent = tr.hintBtn;
+      starterBtn.textContent = tr.starterBtn;
+      if (quickCmdTitle) quickCmdTitle.textContent = tr.quickCmdTitle;
+      runBtnText.textContent = tr.runBtn;
+      stepBtnText.textContent = tr.stepBtn;
+      resetBtnText.textContent = tr.resetBtn;
+      overlayRetryBtn.textContent = tr.replayBtn;
+      overlayNextBtn.textContent = tr.nextBtn;
+
+      conceptCard.innerHTML = `<strong class="text-sky-400">${tr.conceptLabel} — ${lvlText.conceptTitle}:</strong> ${lvlText.conceptText}`;
+      updateProgrammingLanguageUI();
+      renderLevelSelector();
+    }
+
+    function setProgrammingLanguage(newLang) {
+      if (!PROG_LANG_META[newLang] || newLang === currentProgLang) return;
+      currentProgLang = newLang;
+      const lvl = LEVELS[currentLevelIndex];
+      codeInput.value = getLevelStarterCode(lvl);
+      updateLineNumbers();
       applyStaticLanguageUI();
+      resetSimulation();
+    }
 
-      const savedStars = completedStars[index] || 0;
-      updateStarDisplay(savedStars);
-
-      if (!keepCode) {
-        codeInput.value = lvlCopy.starterCode;
+    function toggleLanguage() {
+      const prevStarter = getLevelStarterCode(LEVELS[currentLevelIndex]);
+      const isStillDefault = codeInput.value.trim() === prevStarter.trim();
+      currentLang = currentLang === 'en' ? 'tr' : 'en';
+      if (isStillDefault) {
+        codeInput.value = getLevelStarterCode(LEVELS[currentLevelIndex]);
         updateLineNumbers();
       }
+      applyStaticLanguageUI();
+      if (execution.status === 'idle') {
+        setStatus('info', t().statusReady(PROG_LANG_META[currentProgLang].label));
+      }
+    }
 
-      resetSimulation();
+    function updateTelemetry() {
+      if (!world) return;
+      const collected = world.bananas.filter(b => b.collected).length;
+      bananaCounter.textContent = `${collected} / ${world.bananas.length}`;
+      stepCounter.textContent = `${execution.stepCount}`;
+    }
+
+    function updateControlButtons() {
+      const isRunning = execution.status === 'running';
+      runBtn.disabled = isRunning;
+      stepBtn.disabled = isRunning;
+    }
+
+    function setStatus(type, htmlMessage) {
+      const styles = {
+        info: {
+          cls: 'rounded-xl px-4 py-3 text-sm border bg-slate-950/80 border-slate-800 text-slate-300 flex items-start gap-2.5',
+          icon: '💡'
+        },
+        running: {
+          cls: 'rounded-xl px-4 py-3 text-sm border bg-sky-950/50 border-sky-700/60 text-sky-200 flex items-start gap-2.5',
+          icon: '🦭'
+        },
+        success: {
+          cls: 'rounded-xl px-4 py-3 text-sm border bg-emerald-950/60 border-emerald-600/60 text-emerald-200 flex items-start gap-2.5',
+          icon: '🎉'
+        },
+        error: {
+          cls: 'rounded-xl px-4 py-3 text-sm border bg-rose-950/60 border-rose-600/60 text-rose-200 flex items-start gap-2.5',
+          icon: '⚠️'
+        }
+      };
+      const cfg = styles[type] || styles.info;
+      statusBanner.className = cfg.cls;
+      statusIcon.textContent = cfg.icon;
+      statusMessage.innerHTML = htmlMessage;
     }
 
     function resetSimulation() {
       const lvl = LEVELS[currentLevelIndex];
       const parsed = parseLevelGrid(lvl.grid);
-
       world = {
         ...parsed,
         player: {
@@ -1240,9 +1658,9 @@
         }
       };
 
-      visual.x = world.player.x;
-      visual.y = world.player.y;
-      visual.angle = DIR_VECTORS[world.player.dir].angle;
+      visual.x = lvl.start.x;
+      visual.y = lvl.start.y;
+      visual.angle = DIR_VECTORS[lvl.start.dir].angle;
       visual.bumpX = 0;
       visual.bumpY = 0;
       visual.collectPop = 0;
@@ -1259,64 +1677,46 @@
       highlightEditorLine(null);
       updateTelemetry();
       updateControlButtons();
-      setStatus('info', t().statusReady);
+      setStatus('info', t().statusReady(PROG_LANG_META[currentProgLang].label));
     }
 
-    function updateStarDisplay(stars) {
-      const filled = '★'.repeat(stars);
-      const empty = '☆'.repeat(3 - stars);
-      starDisplay.innerHTML = `<span class="text-amber-400">${filled}</span><span class="text-slate-600">${empty}</span>`;
+    function loadLevel(index, keepCode = false) {
+      const targetIndex = Math.max(0, Math.min(LEVELS.length - 1, index));
+      if (!isLevelUnlocked(targetIndex)) {
+        renderLevelSelector();
+        setStatus('error', t().levelLockedMsg(targetIndex + 1));
+        return;
+      }
+      currentLevelIndex = targetIndex;
+      const lvl = LEVELS[currentLevelIndex];
+      if (!keepCode) {
+        codeInput.value = getLevelStarterCode(lvl);
+        updateLineNumbers();
+      }
+      updateStarDisplay(completedStars[currentLevelIndex] || 0);
+      applyStaticLanguageUI();
+      resetSimulation();
     }
 
-    function updateTelemetry() {
-      if (!world) return;
-      const collected = world.bananas.filter(b => b.collected).length;
-      bananaCounter.textContent = `${collected} / ${world.bananas.length}`;
-      stepCounter.textContent = `${execution.stepCount}`;
-    }
-
-    function setStatus(type, htmlMsg) {
-      const styles = {
-        info: {
-          cls: 'bg-slate-950/80 border-slate-800 text-slate-300',
-          icon: '💡'
-        },
-        running: {
-          cls: 'bg-sky-950/50 border-sky-500/40 text-sky-200',
-          icon: '🦭'
-        },
-        success: {
-          cls: 'bg-emerald-950/60 border-emerald-500/40 text-emerald-200',
-          icon: '🏆'
-        },
-        error: {
-          cls: 'bg-rose-950/60 border-rose-500/40 text-rose-200',
-          icon: '⚠️'
-        }
-      };
-      const cfg = styles[type] || styles.info;
-      statusBanner.className = `rounded-xl px-4 py-3 text-sm border flex items-start gap-2.5 transition-colors ${cfg.cls}`;
-      statusIcon.textContent = cfg.icon;
-      statusMessage.innerHTML = htmlMsg;
-    }
-
-    function updateControlButtons() {
-      const isRunning = execution.status === 'running';
-      runBtn.disabled = isRunning;
-      stepBtn.disabled = isRunning;
+    function resetAllProgress() {
+      Object.keys(completedStars).forEach(k => delete completedStars[k]);
+      saveProgress();
+      resetConfirmModal.classList.add('hidden');
+      loadLevel(0, false);
+      setStatus('info', t().progressResetDone);
     }
 
     // -------------------------------------------------------------------------
-    // 4. CODE EDITOR LINE NUMBERS, SCROLL SYNC & ACTIVE LINE HIGHLIGHT
+    // 4. CODE EDITOR HELPERS (LINE NUMBERS & ACTIVE LINE HIGHLIGHT)
     // -------------------------------------------------------------------------
     function updateLineNumbers() {
-      const lines = codeInput.value.split('\n');
-      const count = Math.max(lines.length, 10);
-      lineNumbers.innerHTML = Array.from({ length: count }, (_, idx) => {
-        const lineNum = idx + 1;
-        const isActive = execution.activeLine === lineNum ? ' active-line' : '';
-        return `<div class="line-num-item${isActive}" data-line="${lineNum}">${lineNum}</div>`;
-      }).join('');
+      const linesCount = Math.max(10, codeInput.value.split('\n').length);
+      let html = '';
+      for (let i = 1; i <= linesCount; i++) {
+        const activeClass = execution.activeLine === i ? ' active-line' : '';
+        html += `<div class="line-num-item${activeClass}" data-line="${i}">${i}</div>`;
+      }
+      lineNumbers.innerHTML = html;
       syncEditorScroll();
     }
 
@@ -1328,26 +1728,171 @@
       }
     }
 
-    function highlightEditorLine(lineNumber) {
-      execution.activeLine = lineNumber;
-      updateLineNumbers();
-      if (lineNumber === null) {
+    function highlightEditorLine(lineNum) {
+      execution.activeLine = lineNum;
+      const items = lineNumbers.querySelectorAll('.line-num-item');
+      items.forEach(el => {
+        const num = parseInt(el.getAttribute('data-line'), 10);
+        if (num === lineNum) {
+          el.classList.add('active-line');
+        } else {
+          el.classList.remove('active-line');
+        }
+      });
+
+      if (lineNum === null) {
         activeLineHighlight.classList.add('opacity-0');
-        return;
+        activeLineHighlight.classList.remove('opacity-100');
+      } else {
+        const topOffset = (lineNum - 1) * 24 - codeInput.scrollTop;
+        activeLineHighlight.style.top = `${topOffset}px`;
+        activeLineHighlight.classList.remove('opacity-0');
+        activeLineHighlight.classList.add('opacity-100');
       }
-      const topOffset = (lineNumber - 1) * 24 - codeInput.scrollTop;
-      activeLineHighlight.style.top = `${topOffset}px`;
-      activeLineHighlight.classList.remove('opacity-0');
     }
 
     // -------------------------------------------------------------------------
-    // 5. PYTHON-TO-JS SANDBOXED COMPILER & ACTION QUEUE GENERATOR
+    // 5. MULTI-LANGUAGE (PYTHON / JS / C++ / C / JAVA / C#) SANDBOXED COMPILER
     // -------------------------------------------------------------------------
     function countEffectiveCodeLines(code) {
       return code
         .split('\n')
         .map(l => l.trim())
-        .filter(l => l.length > 0 && !l.startsWith('#')).length;
+        .filter(l =>
+          l.length > 0 &&
+          !l.startsWith('#') &&
+          !l.startsWith('//') &&
+          !l.startsWith('using namespace') &&
+          !l.startsWith('using System') &&
+          !l.startsWith('import ') &&
+          !l.startsWith('package ')
+        ).length;
+    }
+
+    function transpileCLikeToJS(rawCode) {
+      const lines = rawCode.split('\n');
+      const output = [];
+      let inBlockComment = false;
+
+      for (let idx = 0; idx < lines.length; idx++) {
+        const lineNum = idx + 1;
+        let line = lines[idx];
+
+        if (inBlockComment) {
+          const endIdx = line.indexOf('*/');
+          if (endIdx !== -1) {
+            inBlockComment = false;
+            line = line.slice(endIdx + 2);
+          } else {
+            output.push('');
+            continue;
+          }
+        }
+
+        const blockStart = line.indexOf('/*');
+        if (blockStart !== -1) {
+          const blockEnd = line.indexOf('*/', blockStart + 2);
+          if (blockEnd !== -1) {
+            line = line.slice(0, blockStart) + line.slice(blockEnd + 2);
+          } else {
+            inBlockComment = true;
+            line = line.slice(0, blockStart);
+          }
+        }
+
+        const slashIdx = line.indexOf('//');
+        if (slashIdx !== -1) {
+          line = line.slice(0, slashIdx);
+        }
+
+        const trimmed = line.trim();
+        if (!trimmed) {
+          output.push('');
+          continue;
+        }
+
+        // Ignore C++/Java/C# preprocessor directives, imports, and using declarations
+        if (
+          trimmed.startsWith('#') ||
+          /^using\s+(?:namespace\s+)?[\w.]+\s*;?$/.test(trimmed) ||
+          /^import\s+[\w.*]+\s*;?$/.test(trimmed) ||
+          /^package\s+[\w.]+\s*;?$/.test(trimmed)
+        ) {
+          output.push('');
+          continue;
+        }
+
+        // Convert C++/Java/C# void functions/methods (with optional access/static modifiers) into JS functions
+        let converted = line.replace(
+          /\b(?:(?:public|private|protected|internal|static|final|virtual|override)\s+)*void\s+([a-zA-Z_]\w*)\s*\(([^)]*)\)/g,
+          (_, fnName, rawParams) => {
+            const cleanParams = rawParams
+              .split(',')
+              .map(p => p.trim().replace(/^(?:const\s+)?(?:int|long|float|double|bool|boolean|char|string|String|var|auto)\s*[&*]?\s*/, ''))
+              .filter(Boolean)
+              .join(', ');
+            return `function ${fnName}(${cleanParams})`;
+          }
+        );
+
+        // Convert C++/Java/C# variable declarations (int, double, float, bool, boolean, var, auto) to let
+        converted = converted.replace(
+          /\b(?:const\s+)?(?:unsigned\s+)?(?:long\s+long|long|int|short|float|double|boolean|bool|char|var|auto)\s+([a-zA-Z_]\w*)/g,
+          'let $1'
+        );
+
+        // Inject loop guard into for/while headers
+        if (/^(?:for|while)\s*\(.*\)\s*\{?\s*$/.test(trimmed)) {
+          if (converted.includes('{')) {
+            converted = converted.replace('{', `{ __markLine(${lineNum}); __guardLoop();`);
+          } else {
+            converted = `__markLine(${lineNum}); ${converted}`;
+          }
+        } else if (
+          trimmed !== '{' &&
+          trimmed !== '}' &&
+          !/^else\s*\{?$/.test(trimmed) &&
+          !/^function\s+/.test(converted.trim())
+        ) {
+          converted = `__markLine(${lineNum}); ${converted}`;
+        }
+
+        output.push(converted);
+      }
+
+      return output.join('\n');
+    }
+
+    function instrumentJavaScriptWithLineMarkers(rawCode) {
+      const lines = rawCode.split('\n');
+      return lines
+        .map((line, idx) => {
+          const lineNum = idx + 1;
+          const trimmed = line.trim();
+          if (
+            !trimmed ||
+            trimmed.startsWith('//') ||
+            trimmed.startsWith('/*') ||
+            trimmed.startsWith('*') ||
+            trimmed === '{' ||
+            trimmed === '}' ||
+            trimmed === '};' ||
+            /^else\s*\{?$/.test(trimmed)
+          ) {
+            return line;
+          }
+          if (/^(?:for|while)\s*\(/.test(trimmed)) {
+            if (line.includes('{')) {
+              return line.replace('{', `{ __markLine(${lineNum}); __guardLoop();`);
+            }
+            return `__markLine(${lineNum}); ${line}`;
+          }
+          if (/^function\s+/.test(trimmed)) {
+            return line;
+          }
+          return `__markLine(${lineNum}); ${line}`;
+        })
+        .join('\n');
     }
 
     function stripPythonComment(line) {
@@ -1512,11 +2057,17 @@
     function buildActionQueueFromCode(rawCode) {
       let guardedSource = '';
       try {
-        guardedSource = transpilePythonToJS(rawCode);
-      } catch (pyErr) {
+        if (currentProgLang === 'python') {
+          guardedSource = transpilePythonToJS(rawCode);
+        } else if (currentProgLang === 'cpp' || currentProgLang === 'c' || currentProgLang === 'java' || currentProgLang === 'csharp') {
+          guardedSource = transpileCLikeToJS(rawCode);
+        } else {
+          guardedSource = instrumentJavaScriptWithLineMarkers(rawCode);
+        }
+      } catch (compileErr) {
         return {
           ok: false,
-          error: pyErr.message
+          error: compileErr.message
         };
       }
 
@@ -1656,25 +2207,43 @@
           '__markLine',
           '__guardLoop',
           'move',
+          'Move',
           'turn_right',
           'turn_left',
+          'turnRight',
+          'turnLeft',
+          'TurnRight',
+          'TurnLeft',
           'collect',
+          'Collect',
           'is_blocked',
+          'isBlocked',
+          'IsBlocked',
           `"use strict";\n${guardedSource}`
         );
         runner(
           api.__markLine,
           api.__guardLoop,
           api.move,
+          api.move,
+          api.turn_right,
+          api.turn_left,
+          api.turn_right,
+          api.turn_left,
           api.turn_right,
           api.turn_left,
           api.collect,
+          api.collect,
+          api.is_blocked,
+          api.is_blocked,
           api.is_blocked
         );
       } catch (err) {
         if (!err || !err.isRuntimeStop) {
           const friendlyMsg = err.name === 'ReferenceError'
-            ? `NameError on line ${currentLine}: ${err.message}`
+            ? (currentProgLang === 'python'
+              ? `NameError on line ${currentLine}: ${err.message}`
+              : `Undefined identifier on line ${currentLine}: ${err.message}`)
             : `SyntaxError on line ${currentLine}: ${err.message}`;
           return {
             ok: false,
@@ -1700,7 +2269,7 @@
       const compiled = buildActionQueueFromCode(rawCode);
       if (!compiled.ok) {
         execution.status = 'error';
-        setStatus('error', t().statusPythonError(compiled.error));
+        setStatus('error', t().statusCodeError(PROG_LANG_META[currentProgLang].label, compiled.error));
         return false;
       }
 
@@ -1803,6 +2372,7 @@
         }
 
         completedStars[currentLevelIndex] = Math.max(completedStars[currentLevelIndex] || 0, stars);
+        saveProgress();
         updateStarDisplay(completedStars[currentLevelIndex]);
         renderLevelSelector();
         spawnSparkles(world.goal.x + 0.5, world.goal.y + 0.5, '#facc15');
@@ -2369,6 +2939,28 @@
     resetBtn.addEventListener('click', resetSimulation);
     langToggleBtn.addEventListener('click', toggleLanguage);
 
+    resetProgressBtn.addEventListener('click', () => {
+      resetConfirmModal.classList.remove('hidden');
+    });
+    cancelResetProgressBtn.addEventListener('click', () => {
+      resetConfirmModal.classList.add('hidden');
+    });
+    confirmResetProgressBtn.addEventListener('click', resetAllProgress);
+    resetConfirmModal.addEventListener('click', (e) => {
+      if (e.target === resetConfirmModal) {
+        resetConfirmModal.classList.add('hidden');
+      }
+    });
+
+    document.querySelectorAll('.prog-lang-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const lang = btn.getAttribute('data-proglang');
+        if (lang) {
+          setProgrammingLanguage(lang);
+        }
+      });
+    });
+
     levelSelectDropdown.addEventListener('change', (e) => {
       const idx = parseInt(e.target.value, 10);
       if (!isNaN(idx)) {
@@ -2390,15 +2982,15 @@
 
     hintBtn.addEventListener('click', () => {
       const level = LEVELS[currentLevelIndex];
-      codeInput.value = level.hintCode;
+      codeInput.value = getLevelHintCode(level);
       updateLineNumbers();
       resetSimulation();
-      setStatus('info', t().statusHintLoaded);
+      setStatus('info', t().statusHintLoaded(PROG_LANG_META[currentProgLang].label));
     });
 
     starterBtn.addEventListener('click', () => {
       const level = LEVELS[currentLevelIndex];
-      codeInput.value = t().levels[level.id].starterCode;
+      codeInput.value = getLevelStarterCode(level);
       updateLineNumbers();
       resetSimulation();
       setStatus('info', t().statusStarterRestored);
@@ -2414,8 +3006,9 @@
     window.addEventListener('resize', resizeCanvas);
 
     window.onload = function () {
+      loadSavedProgress();
       resizeCanvas();
-      loadLevel(0, false);
+      loadLevel(getHighestUnlockedIndex(), false);
       requestAnimationFrame(gameLoop);
     };
   </script>
