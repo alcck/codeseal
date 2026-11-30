@@ -180,13 +180,19 @@
           CodeSeal
           <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">MVP</span>
         </h1>
-        <p class="text-xs text-slate-400 hidden sm:block">Guide Sammy the Seal through open water to collect fish &amp; reach the harbor buoy</p>
+        <p id="headerSubtitle" class="text-xs text-slate-400 hidden sm:block">Guide Sammy the Seal through open water to collect fish &amp; reach the harbor buoy</p>
       </div>
     </div>
 
-    <!-- Level Selector Pills -->
-    <div class="flex items-center gap-2 flex-wrap" id="levelSelector">
-      <!-- Populated dynamically -->
+    <!-- Language Toggle & Level Selector Pills -->
+    <div class="flex items-center gap-3 flex-wrap">
+      <button id="langToggleBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 transition flex items-center gap-1.5 shadow-sm" title="Switch language / Dili değiştir">
+        <span>🌐</span>
+        <span id="langToggleLabel">Türkçe</span>
+      </button>
+      <div class="flex items-center gap-2 flex-wrap" id="levelSelector">
+        <!-- Populated dynamically -->
+      </div>
     </div>
   </header>
 
@@ -246,18 +252,18 @@
         <div class="flex items-center gap-4 text-xs sm:text-sm">
           <div class="flex items-center gap-1.5">
             <span>🐟</span>
-            <span class="text-slate-400">Fish:</span>
+            <span id="fishLabelText" class="text-slate-400">Fish:</span>
             <span id="bananaCounter" class="font-bold text-sky-300">0 / 1</span>
           </div>
           <div class="flex items-center gap-1.5">
             <span>🐾</span>
-            <span class="text-slate-400">Steps:</span>
+            <span id="stepsLabelText" class="text-slate-400">Steps:</span>
             <span id="stepCounter" class="font-bold text-cyan-300">0</span>
           </div>
         </div>
 
         <div class="flex items-center gap-2.5">
-          <label for="speedSlider" class="text-xs font-medium text-slate-400">Speed:</label>
+          <label id="speedLabelTitle" for="speedSlider" class="text-xs font-medium text-slate-400">Speed:</label>
           <input id="speedSlider" type="range" min="0.5" max="2.5" step="0.5" value="1" class="w-24 sm:w-28" />
           <span id="speedLabel" class="text-xs font-code font-semibold text-emerald-400 w-9 text-right">1.0x</span>
         </div>
@@ -297,8 +303,7 @@
       <!-- Command Quick-Reference Cheat Sheet -->
       <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3">
         <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2 flex items-center justify-between">
-          <span>Quick Commands (Click to insert)</span>
-          <span class="text-slate-500 font-normal">Supports Python <code class="text-slate-300">for</code> &amp; <code class="text-slate-300">if</code></span>
+          <span id="quickCmdTitle">Quick Commands (Click to insert)</span>
         </div>
         <div class="flex flex-wrap gap-1.5">
           <button type="button" data-insert="move(1)" class="chip-cmd font-code text-xs px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700/80 text-emerald-300">
@@ -316,7 +321,7 @@
           <button type="button" data-insert="if is_blocked():\n  turn_right()" class="chip-cmd font-code text-xs px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700/80 text-purple-300">
             is_blocked()
           </button>
-          <button type="button" data-insert="for i in range(3):\n  " class="chip-cmd font-code text-xs px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700/80 text-rose-300">
+          <button id="chipForLoop" type="button" data-insert="for i in range(3):\n  " class="chip-cmd font-code text-xs px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700/80 text-rose-300">
             for loop
           </button>
         </div>
@@ -344,17 +349,17 @@
       <div class="grid grid-cols-3 gap-3 pt-1">
         <button id="runBtn" class="btn-primary py-3 px-4 rounded-xl text-slate-950 font-extrabold text-sm flex items-center justify-center gap-2">
           <span>▶</span>
-          <span>Run Code</span>
+          <span id="runBtnText">Run Code</span>
         </button>
 
         <button id="stepBtn" class="py-3 px-4 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 font-bold text-sm flex items-center justify-center gap-2 transition disabled:opacity-50">
           <span>⏭</span>
-          <span>Step</span>
+          <span id="stepBtnText">Step</span>
         </button>
 
         <button id="resetBtn" class="py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold text-sm flex items-center justify-center gap-2 transition">
           <span>⏹</span>
-          <span>Reset</span>
+          <span id="resetBtnText">Reset</span>
         </button>
       </div>
 
@@ -374,20 +379,149 @@
      */
 
     // -------------------------------------------------------------------------
-    // 1. LEVEL DEFINITIONS
+    // 1. INTERNATIONALIZATION (EN / TR) & LEVEL DEFINITIONS
     // '~' = Solid Pack-Ice Border Wall (Impassable)
     // '#' = Floating Ice Floe / Glacier Obstacle (Impassable)
     // '.' = Open Arctic Ocean Water Channel (Swimmable)
     // 'B' = Swimming Arctic Fish Collectible
     // 'G' = Floating Arctic Harbor Buoy (Goal)
     // -------------------------------------------------------------------------
+    let currentLang = 'en';
+
+    const I18N = {
+      en: {
+        langBtn: 'Türkçe',
+        subtitle: 'Guide Sammy the Seal through open water to collect fish & reach the harbor buoy',
+        levelPrefix: 'Level',
+        levelPill: 'Lvl',
+        targetLines: (n) => `3★ Target: ≤ ${n} lines`,
+        fish: 'Fish:',
+        steps: 'Steps:',
+        speed: 'Speed:',
+        hintBtn: '💡 Load Hint',
+        starterBtn: '↺ Starter Code',
+        quickCmdTitle: 'Quick Commands (Click to insert)',
+        quickCmdSub: 'Supports Python <code class="text-slate-300">for</code> &amp; <code class="text-slate-300">if</code>',
+        forLoopChip: 'for loop',
+        codePlaceholder: '# Write your Python commands here...',
+        runBtn: 'Run Code',
+        stepBtn: 'Step',
+        resetBtn: 'Reset',
+        conceptLabel: 'Concept',
+        replayBtn: 'Replay Level',
+        nextBtn: 'Next Level →',
+        statusReady: 'Write Python commands on the right and press <strong>Run Code</strong> to guide Sammy!',
+        statusRunning: 'Sammy is swimming through your commands...',
+        statusHintLoaded: 'Hint code loaded! Press <strong>Run Code</strong> to watch how it solves the level.',
+        statusStarterRestored: 'Starter code restored.',
+        statusPythonError: (err) => `<strong>Python Error:</strong> ${err}`,
+        statusNoActions: 'No actions were executed! Try adding commands like <code>move(1)</code>.',
+        statusSolved: (lines) => `<strong>Level Solved!</strong> Sammy caught every fish and reached the Harbor Buoy in <strong>${lines}</strong> lines of code.`,
+        overlayMasterpiece: '3-Star Masterpiece!',
+        overlayComplete: 'Level Complete!',
+        overlayDesc3: (name, lines, par) => `Clean and concise! You solved ${name} in ${lines} lines (target ≤ ${par}).`,
+        overlayDescLess: (par) => `Great swim! Try solving it in ${par} lines or fewer using loops to earn all 3 stars.`,
+        statusMissedFish: (rem) => `Almost there! Sammy still missed <strong>${rem} fish</strong>. Remember to call <code>collect()</code> when swimming over a fish!`,
+        statusMissedGoal: `All fish caught, but Sammy didn't reach the <strong>Harbor Buoy</strong>! Add a few more moves to finish the swim.`,
+        bumpError: (line, isWall) => {
+          const hazard = isWall ? 'a solid pack-ice wall' : 'a floating ice floe';
+          return `Bonk on line ${line}! Sammy bumped into ${hazard}. Turn toward open water before swimming!`;
+        },
+        levels: {
+          1: {
+            name: 'Arctic Channel',
+            conceptTitle: 'Sequence & Snake_Case Functions',
+            conceptText: 'Python commands run top-to-bottom without semicolons. Call move(steps) to swim forward, turn_right() or turn_left() to pivot 90°, and collect() when Sammy reaches a fish.',
+            goalText: 'Catch the silver fish in the channel and swim to the floating Harbor Buoy.',
+            starterCode: `# Swim 3 water tiles East to the fish\nmove(3)\ncollect()\n\n# Now turn South and swim to the Harbor Buoy!\n`
+          },
+          2: {
+            name: 'Ice Floe Zigzag',
+            conceptTitle: 'Python for Loops & Indentation',
+            conceptText: 'Notice the repeating zigzag channel! Use a Python loop: for i in range(3): and indent all commands inside the loop with 2 or 4 spaces to earn 3 stars.',
+            goalText: 'Catch all 3 fish swimming along the ice-floe zigzag and reach the Harbor Buoy.',
+            starterCode: `# Repeat the water-channel zigzag 3 times:\nfor i in range(3):\n  collect()\n  move(1)\n  # Turn, swim South, and face East again\n  `
+          },
+          3: {
+            name: 'Glacier Lagoon',
+            conceptTitle: 'Conditionals with if is_blocked():',
+            conceptText: 'Combine a loop with if is_blocked(): followed by an indented turn_right() so Sammy automatically turns clockwise whenever an ice floe blocks the water ahead!',
+            goalText: 'Swim around the glacier spiral, catch all 3 fish, and reach the Harbor Buoy.',
+            starterCode: `# Swim 12 tiles through the glacier lagoon.\n# Whenever is_blocked() is True, turn right!\nfor i in range(12):\n  collect()\n  if is_blocked():\n    # Add indented turn command here\n  move(1)`
+          }
+        }
+      },
+      tr: {
+        langBtn: 'English',
+        subtitle: 'Fok Sammy’ye açık sularda yol göstererek balıkları topla ve liman şamandırasına ulaş',
+        levelPrefix: 'Seviye',
+        levelPill: 'Svy',
+        targetLines: (n) => `3★ Hedef: ≤ ${n} satır`,
+        fish: 'Balık:',
+        steps: 'Adım:',
+        speed: 'Hız:',
+        hintBtn: '💡 İpucunu Yükle',
+        starterBtn: '↺ Başlangıç Kodu',
+        quickCmdTitle: 'Hızlı Komutlar (Eklemek için tıkla)',
+        quickCmdSub: 'Python <code class="text-slate-300">for</code> ve <code class="text-slate-300">if</code> destekler',
+        forLoopChip: 'for döngüsü',
+        codePlaceholder: '# Python komutlarını buraya yaz...',
+        runBtn: 'Kodu Çalıştır',
+        stepBtn: 'Adım At',
+        resetBtn: 'Sıfırla',
+        conceptLabel: 'Kavram',
+        replayBtn: 'Tekrar Oyna',
+        nextBtn: 'Sonraki Seviye →',
+        statusReady: 'Sağ tarafa Python komutlarını yaz ve Sammy’yi yönlendirmek için <strong>Kodu Çalıştır</strong>’a bas!',
+        statusRunning: 'Sammy yazdığın komutlarla yüzüyor...',
+        statusHintLoaded: 'İpucu kodu yüklendi! Nasıl çözüldüğünü izlemek için <strong>Kodu Çalıştır</strong>’a bas.',
+        statusStarterRestored: 'Başlangıç kodu geri yüklendi.',
+        statusPythonError: (err) => `<strong>Python Hatası:</strong> ${err}`,
+        statusNoActions: 'Hiçbir komut çalıştırılmadı! <code>move(1)</code> gibi komutlar eklemeyi dene.',
+        statusSolved: (lines) => `<strong>Seviye Tamamlandı!</strong> Sammy tüm balıkları yakaladı ve <strong>${lines}</strong> satır kodla Liman Şamandırasına ulaştı.`,
+        overlayMasterpiece: '3 Yıldızlı Şaheser!',
+        overlayComplete: 'Seviye Tamamlandı!',
+        overlayDesc3: (name, lines, par) => `Temiz ve öz! ${name} bölümünü ${lines} satırda çözdün (hedef ≤ ${par}).`,
+        overlayDescLess: (par) => `Harika yüzüş! 3 yıldızın tamamını kazanmak için döngü kullanarak ${par} satır veya daha azında çözmeyi dene.`,
+        statusMissedFish: (rem) => `Çok yaklaştın! Sammy hâlâ <strong>${rem} balık</strong> kaçırdı. Balığın üzerinden geçerken <code>collect()</code> çağırmayı unutma!`,
+        statusMissedGoal: `Tüm balıklar yakalandı ama Sammy <strong>Liman Şamandırasına</strong> ulaşamadı! Yüzüşü tamamlamak için birkaç adım daha ekle.`,
+        bumpError: (line, isWall) => {
+          const hazard = isWall ? 'kalın bir buz duvarına' : 'yüzen bir buz kütlesine';
+          return `${line}. satırda çarpma! Sammy ${hazard} çarptı. Yüzmeden önce açık suya doğru dön!`;
+        },
+        levels: {
+          1: {
+            name: 'Kutup Kanalı',
+            conceptTitle: 'Sıralı Komutlar ve Fonksiyonlar',
+            conceptText: 'Python komutları noktalı virgül olmadan yukarıdan aşağıya çalışır. İleri yüzmek için move(steps), 90° dönmek için turn_right() veya turn_left(), balığı yakalamak için collect() kullan.',
+            goalText: 'Kanaldaki gümüş balığı yakala ve yüzen Liman Şamandırasına yüz.',
+            starterCode: `# Balığa ulaşmak için Doğu yönünde 3 kare yüz\nmove(3)\ncollect()\n\n# Şimdi Güneye dön ve Liman Şamandırasına yüz!\n`
+          },
+          2: {
+            name: 'Buz Kütlesi Zikzağı',
+            conceptTitle: 'Python for Döngüleri ve Girinti',
+            conceptText: 'Tekrarlanan zikzak kanalına dikkat et! 3 yıldız kazanmak için for i in range(3): döngüsünü kullan ve döngü içindeki komutları 2 veya 4 boşluk girintile.',
+            goalText: 'Buz kütlesi zikzağı boyunca yüzen 3 balığı da yakala ve Liman Şamandırasına ulaş.',
+            starterCode: `# Su kanalı zikzağını 3 kez tekrarla:\nfor i in range(3):\n  collect()\n  move(1)\n  # Dön, Güneye yüz ve tekrar Doğuya bak\n  `
+          },
+          3: {
+            name: 'Buzul Lagünü',
+            conceptTitle: 'if is_blocked(): ile Koşullar',
+            conceptText: 'Döngüyü if is_blocked(): ve girintili turn_right() ile birleştir; böylece önündeki suyu bir buz kütlesi kapattığında Sammy otomatik olarak saat yönünde dönsün!',
+            goalText: 'Buzul sarmalının etrafından yüz, 3 balığı da yakala ve Liman Şamandırasına ulaş.',
+            starterCode: `# Buzul lagününde 12 kare yüz.\n# is_blocked() True olduğunda sağa dön!\nfor i in range(12):\n  collect()\n  if is_blocked():\n    # Girintili dönüş komutunu buraya ekle\n  move(1)`
+          }
+        }
+      }
+    };
+
+    function t() {
+      return I18N[currentLang];
+    }
+
     const LEVELS = [
       {
         id: 1,
-        name: "Arctic Channel",
-        conceptTitle: "Sequence & Snake_Case Functions",
-        conceptText: "Python commands run top-to-bottom without semicolons. Call move(steps) to swim forward, turn_right() or turn_left() to pivot 90°, and collect() when Sammy reaches a fish.",
-        goalText: "Catch the silver fish in the channel and swim to the floating Harbor Buoy.",
         parLines: 5,
         grid: [
           "~ ~ ~ ~ ~ ~ ~ ~",
@@ -398,15 +532,10 @@
           "~ ~ ~ ~ ~ ~ ~ ~"
         ],
         start: { x: 1, y: 2, dir: 1 }, // Facing East
-        starterCode: `# Swim 3 water tiles East to the fish\nmove(3)\ncollect()\n\n# Now turn South and swim to the Harbor Buoy!\n`,
         hintCode: `move(3)\ncollect()\nturn_right()\nmove(2)`
       },
       {
         id: 2,
-        name: "Ice Floe Zigzag",
-        conceptTitle: "Python for Loops & Indentation",
-        conceptText: "Notice the repeating zigzag channel! Use a Python loop: for i in range(3): and indent all commands inside the loop with 2 or 4 spaces to earn 3 stars.",
-        goalText: "Catch all 3 fish swimming along the ice-floe zigzag and reach the Harbor Buoy.",
         parLines: 7,
         grid: [
           "~ ~ ~ ~ ~ ~ ~ ~",
@@ -417,15 +546,10 @@
           "~ ~ ~ ~ ~ ~ ~ ~"
         ],
         start: { x: 1, y: 1, dir: 1 }, // Facing East
-        starterCode: `# Repeat the water-channel zigzag 3 times:\nfor i in range(3):\n  collect()\n  move(1)\n  # Turn, swim South, and face East again\n  `,
         hintCode: `for i in range(3):\n  collect()\n  move(1)\n  turn_right()\n  move(1)\n  turn_left()`
       },
       {
         id: 3,
-        name: "Glacier Lagoon",
-        conceptTitle: "Conditionals with if is_blocked():",
-        conceptText: "Combine a loop with if is_blocked(): followed by an indented turn_right() so Sammy automatically turns clockwise whenever an ice floe blocks the water ahead!",
-        goalText: "Swim around the glacier spiral, catch all 3 fish, and reach the Harbor Buoy.",
         parLines: 7,
         grid: [
           "~ ~ ~ ~ ~ ~ ~ ~",
@@ -436,7 +560,6 @@
           "~ ~ ~ ~ ~ ~ ~ ~"
         ],
         start: { x: 1, y: 1, dir: 1 }, // Facing East
-        starterCode: `# Swim 12 tiles through the glacier lagoon.\n# Whenever is_blocked() is True, turn right!\nfor i in range(12):\n  collect()\n  if is_blocked():\n    # Add indented turn command here\n  move(1)`,
         hintCode: `for i in range(12):\n  collect()\n  if is_blocked():\n    turn_right()\n  move(1)`
       }
     ];
@@ -454,12 +577,18 @@
     // -------------------------------------------------------------------------
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
+    const langToggleBtn = document.getElementById('langToggleBtn');
+    const langToggleLabel = document.getElementById('langToggleLabel');
+    const headerSubtitle = document.getElementById('headerSubtitle');
     const levelSelector = document.getElementById('levelSelector');
     const levelBadge = document.getElementById('levelBadge');
     const levelTitle = document.getElementById('levelTitle');
     const levelGoalText = document.getElementById('levelGoalText');
     const starDisplay = document.getElementById('starDisplay');
     const parLinesText = document.getElementById('parLinesText');
+    const fishLabelText = document.getElementById('fishLabelText');
+    const stepsLabelText = document.getElementById('stepsLabelText');
+    const speedLabelTitle = document.getElementById('speedLabelTitle');
     const bananaCounter = document.getElementById('bananaCounter');
     const stepCounter = document.getElementById('stepCounter');
     const speedSlider = document.getElementById('speedSlider');
@@ -468,14 +597,20 @@
     const statusIcon = document.getElementById('statusIcon');
     const statusMessage = document.getElementById('statusMessage');
     const conceptCard = document.getElementById('conceptCard');
+    const quickCmdTitle = document.getElementById('quickCmdTitle');
+    const quickCmdSub = document.getElementById('quickCmdSub');
+    const chipForLoop = document.getElementById('chipForLoop');
 
     const codeInput = document.getElementById('codeInput');
     const lineNumbers = document.getElementById('lineNumbers');
     const activeLineHighlight = document.getElementById('activeLineHighlight');
 
     const runBtn = document.getElementById('runBtn');
+    const runBtnText = document.getElementById('runBtnText');
     const stepBtn = document.getElementById('stepBtn');
+    const stepBtnText = document.getElementById('stepBtnText');
     const resetBtn = document.getElementById('resetBtn');
+    const resetBtnText = document.getElementById('resetBtnText');
     const hintBtn = document.getElementById('hintBtn');
     const starterBtn = document.getElementById('starterBtn');
 
@@ -520,6 +655,7 @@
     // 3. LEVEL INITIALIZATION & UI HELPERS
     // -------------------------------------------------------------------------
     function renderLevelSelector() {
+      const tr = t();
       levelSelector.innerHTML = '';
       LEVELS.forEach((lvl, idx) => {
         const btn = document.createElement('button');
@@ -531,10 +667,60 @@
             : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200 hover:border-slate-700'
         }`;
         const starBadge = stars > 0 ? `<span class="text-amber-400">${'★'.repeat(stars)}</span>` : '';
-        btn.innerHTML = `<span>Lvl ${lvl.id}</span>${starBadge}`;
+        btn.innerHTML = `<span>${tr.levelPill} ${lvl.id}</span>${starBadge}`;
         btn.addEventListener('click', () => loadLevel(idx, false));
         levelSelector.appendChild(btn);
       });
+    }
+
+    function applyStaticLanguageUI() {
+      const tr = t();
+      const lvl = LEVELS[currentLevelIndex];
+      const lvlCopy = tr.levels[lvl.id];
+
+      langToggleLabel.textContent = tr.langBtn;
+      headerSubtitle.textContent = tr.subtitle;
+      levelBadge.textContent = `${tr.levelPrefix} ${lvl.id}`;
+      levelTitle.textContent = lvlCopy.name;
+      levelGoalText.textContent = lvlCopy.goalText;
+      parLinesText.textContent = tr.targetLines(lvl.parLines);
+      conceptCard.innerHTML = `<strong class="text-sky-400">${tr.conceptLabel} — ${lvlCopy.conceptTitle}:</strong> ${lvlCopy.conceptText}`;
+
+      fishLabelText.textContent = tr.fish;
+      stepsLabelText.textContent = tr.steps;
+      speedLabelTitle.textContent = tr.speed;
+      hintBtn.textContent = tr.hintBtn;
+      starterBtn.textContent = tr.starterBtn;
+      if (quickCmdTitle) quickCmdTitle.textContent = tr.quickCmdTitle;
+      if (quickCmdSub) quickCmdSub.innerHTML = tr.quickCmdSub;
+      chipForLoop.textContent = tr.forLoopChip;
+      codeInput.placeholder = tr.codePlaceholder;
+      runBtnText.textContent = tr.runBtn;
+      stepBtnText.textContent = tr.stepBtn;
+      resetBtnText.textContent = tr.resetBtn;
+      overlayRetryBtn.textContent = tr.replayBtn;
+      overlayNextBtn.textContent = tr.nextBtn;
+
+      renderLevelSelector();
+    }
+
+    function toggleLanguage() {
+      const prevLang = currentLang;
+      const prevStarter = I18N[prevLang].levels[LEVELS[currentLevelIndex].id].starterCode;
+      const isUsingUneditedStarter = codeInput.value.trim() === prevStarter.trim();
+
+      currentLang = currentLang === 'en' ? 'tr' : 'en';
+      const nextStarter = t().levels[LEVELS[currentLevelIndex].id].starterCode;
+
+      if (isUsingUneditedStarter) {
+        codeInput.value = nextStarter;
+        updateLineNumbers();
+      }
+
+      applyStaticLanguageUI();
+      if (execution.status === 'idle') {
+        setStatus('info', t().statusReady);
+      }
     }
 
     function parseLevelGrid(rawRows) {
@@ -571,22 +757,18 @@
     function loadLevel(index, keepCode = false) {
       currentLevelIndex = index;
       const lvl = LEVELS[index];
+      const lvlCopy = t().levels[lvl.id];
 
-      levelBadge.textContent = `Level ${lvl.id}`;
-      levelTitle.textContent = lvl.name;
-      levelGoalText.textContent = lvl.goalText;
-      parLinesText.textContent = `3★ Target: ≤ ${lvl.parLines} lines`;
-      conceptCard.innerHTML = `<strong class="text-sky-400">Concept — ${lvl.conceptTitle}:</strong> ${lvl.conceptText}`;
+      applyStaticLanguageUI();
 
       const savedStars = completedStars[index] || 0;
       updateStarDisplay(savedStars);
 
       if (!keepCode) {
-        codeInput.value = lvl.starterCode;
+        codeInput.value = lvlCopy.starterCode;
         updateLineNumbers();
       }
 
-      renderLevelSelector();
       resetSimulation();
     }
 
@@ -622,7 +804,7 @@
       highlightEditorLine(null);
       updateTelemetry();
       updateControlButtons();
-      setStatus('info', 'Write Python commands on the right and press <strong>Run Code</strong> to guide Sammy!');
+      setStatus('info', t().statusReady);
     }
 
     function updateStarDisplay(stars) {
@@ -759,38 +941,34 @@
 
         const indent = withoutComment.length - withoutComment.trimStart().length;
 
-        if (expectIndent && indent <= indentStack[indentStack.length - 1]) {
-          throw new Error(`IndentationError on line ${lineNum}: expected an indented block after line ${lastBlockLine}.`);
-        }
-        expectIndent = false;
+        if (expectIndent) {
+          if (indent <= indentStack[indentStack.length - 1]) {
+            throw new Error(`IndentationError on line ${lineNum}: expected an indented block after line ${lastBlockLine}.`);
+          }
+          indentStack.push(indent);
+          expectIndent = false;
+        } else {
+          if (indent > indentStack[indentStack.length - 1]) {
+            throw new Error(`IndentationError on line ${lineNum}: unexpected indent.`);
+          }
 
-        if (indent > indentStack[indentStack.length - 1]) {
-          throw new Error(`IndentationError on line ${lineNum}: unexpected indent.`);
-        }
+          while (indent < indentStack[indentStack.length - 1]) {
+            indentStack.pop();
+            outputLines.push('}');
+          }
 
-        while (indent < indentStack[indentStack.length - 1]) {
-          indentStack.pop();
-          outputLines.push('}');
-        }
-
-        if (indent !== indentStack[indentStack.length - 1]) {
-          throw new Error(`IndentationError on line ${lineNum}: unindent does not match any outer indentation level.`);
+          if (indent !== indentStack[indentStack.length - 1]) {
+            throw new Error(`IndentationError on line ${lineNum}: unindent does not match any outer indentation level.`);
+          }
         }
 
         // Convert Python control flow & statements into line-tracked JS
         let jsStmt = '';
-
-        // for <var> in range(...):
-        const forRangeMatch = trimmed.match(/^for\s+([a-zA-Z_]\w*)\s+in\s+range\((.+)\)\s*:$/);
-        // while <cond>:
+        const forRangeMatch = trimmed.match(/^for\s+([a-zA-Z_]\w*)\s+in\s+range\(([^)]+)\)\s*:$/);
         const whileMatch = trimmed.match(/^while\s+(.+)\s*:$/);
-        // if <cond>:
         const ifMatch = trimmed.match(/^if\s+(.+)\s*:$/);
-        // elif <cond>:
         const elifMatch = trimmed.match(/^elif\s+(.+)\s*:$/);
-        // else:
         const elseMatch = trimmed.match(/^else\s*:$/);
-        // def <fn>(<params>):
         const defMatch = trimmed.match(/^def\s+([a-zA-Z_]\w*)\s*\(([^)]*)\)\s*:$/);
 
         if (forRangeMatch) {
@@ -812,47 +990,34 @@
             throw new Error(`TypeError on line ${lineNum}: range() expects 1 to 3 arguments.`);
           }
           jsStmt = `__markLine(${lineNum}); for (let ${iterVar} = (${startExpr}); (${stepExpr}) >= 0 ? ${iterVar} < (${stopExpr}) : ${iterVar} > (${stopExpr}); ${iterVar} += (${stepExpr})) { __guardLoop();`;
-          indentStack.push(indent + 2); // placeholder until next indented line sets actual indent
-          // Mark dynamic indent so any positive indent (> current) is accepted on next line
-          indentStack[indentStack.length - 1] = indent + 0.5;
           expectIndent = true;
           lastBlockLine = lineNum;
         } else if (whileMatch) {
           const cond = translatePythonCondition(whileMatch[1]);
           jsStmt = `__markLine(${lineNum}); while (${cond}) { __guardLoop();`;
-          indentStack.push(indent + 0.5);
           expectIndent = true;
           lastBlockLine = lineNum;
         } else if (ifMatch) {
           const cond = translatePythonCondition(ifMatch[1]);
           jsStmt = `__markLine(${lineNum}); if (${cond}) {`;
-          indentStack.push(indent + 0.5);
           expectIndent = true;
           lastBlockLine = lineNum;
         } else if (elifMatch) {
           const cond = translatePythonCondition(elifMatch[1]);
           jsStmt = `else if (${cond}) {`;
-          indentStack.push(indent + 0.5);
           expectIndent = true;
           lastBlockLine = lineNum;
         } else if (elseMatch) {
           jsStmt = `else {`;
-          indentStack.push(indent + 0.5);
           expectIndent = true;
           lastBlockLine = lineNum;
         } else if (defMatch) {
           const fnName = defMatch[1];
           const params = defMatch[2];
           jsStmt = `function ${fnName}(${params}) {`;
-          indentStack.push(indent + 0.5);
           expectIndent = true;
           lastBlockLine = lineNum;
         } else {
-          // Check if this is the first line inside a newly opened block and lock in its real indent
-          if (indentStack[indentStack.length - 1] % 1 !== 0) {
-            indentStack[indentStack.length - 1] = indent;
-          }
-
           if (trimmed.endsWith(':')) {
             throw new Error(`SyntaxError on line ${lineNum}: invalid block header "${trimmed}".`);
           }
@@ -872,11 +1037,6 @@
           } else {
             jsStmt = `__markLine(${lineNum}); ${expr};`;
           }
-        }
-
-        // Lock in real indent if we just entered a block on a non-header line
-        if (!expectIndent && indentStack[indentStack.length - 1] % 1 !== 0) {
-          indentStack[indentStack.length - 1] = indent;
         }
 
         outputLines.push(jsStmt);
@@ -957,7 +1117,6 @@
               const tileType = (nextX >= 0 && nextY >= 0 && nextX < sim.width && nextY < sim.height)
                 ? sim.tiles[nextY][nextX]
                 : 'edge';
-              const hazardName = tileType === '~' ? 'a solid pack-ice wall' : 'a floating ice floe';
               actions.push({
                 type: 'bump',
                 fromX: sim.player.x,
@@ -965,7 +1124,7 @@
                 dx: vec.dx,
                 dy: vec.dy,
                 line,
-                errorMsg: `Bonk on line ${line}! Sammy bumped into ${hazardName}. Turn toward open water before swimming!`
+                isWall: tileType === '~'
               });
               // Stop recording further steps after a collision
               throw { isRuntimeStop: true };
@@ -1086,13 +1245,13 @@
       const compiled = buildActionQueueFromCode(rawCode);
       if (!compiled.ok) {
         execution.status = 'error';
-        setStatus('error', `<strong>Python Error:</strong> ${compiled.error}`);
+        setStatus('error', t().statusPythonError(compiled.error));
         return false;
       }
 
       if (compiled.actions.length === 0) {
         execution.status = 'error';
-        setStatus('error', 'No actions were executed! Try adding commands like <code>move(1)</code>.');
+        setStatus('error', t().statusNoActions);
         return false;
       }
 
@@ -1108,7 +1267,7 @@
       }
       execution.status = 'running';
       updateControlButtons();
-      setStatus('running', 'Sammy is swimming through your commands...');
+      setStatus('running', t().statusRunning);
     }
 
     function handleStep() {
@@ -1157,7 +1316,7 @@
         execution.currentAction = null;
         execution.status = 'error';
         updateControlButtons();
-        setStatus('error', action.errorMsg);
+        setStatus('error', t().bumpError(action.line, action.isWall));
         return;
       }
 
@@ -1175,10 +1334,12 @@
       highlightEditorLine(null);
       const allBananasCollected = world.bananas.every(b => b.collected);
       const atGoal = world.player.x === world.goal.x && world.player.y === world.goal.y;
+      const tr = t();
 
       if (allBananasCollected && atGoal) {
         execution.status = 'won';
         const lvl = LEVELS[currentLevelIndex];
+        const lvlName = tr.levels[lvl.id].name;
         let stars = 1;
         if (execution.sourceLinesCount <= lvl.parLines) {
           stars = 3;
@@ -1191,18 +1352,15 @@
         renderLevelSelector();
         spawnSparkles(world.goal.x + 0.5, world.goal.y + 0.5, '#facc15');
 
-        setStatus(
-          'success',
-          `<strong>Level Solved!</strong> Sammy caught every fish and reached the Harbor Buoy in <strong>${execution.sourceLinesCount}</strong> lines of code.`
-        );
+        setStatus('success', tr.statusSolved(execution.sourceLinesCount));
 
         overlayEmoji.textContent = stars === 3 ? '🏆' : '🎉';
-        overlayTitle.textContent = stars === 3 ? '3-Star Masterpiece!' : 'Level Complete!';
+        overlayTitle.textContent = stars === 3 ? tr.overlayMasterpiece : tr.overlayComplete;
         overlayStars.textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
         overlayDesc.textContent =
           stars === 3
-            ? `Clean and concise! You solved ${lvl.name} in ${execution.sourceLinesCount} lines (target ≤ ${lvl.parLines}).`
-            : `Great swim! Try solving it in ${lvl.parLines} lines or fewer using loops to earn all 3 stars.`;
+            ? tr.overlayDesc3(lvlName, execution.sourceLinesCount, lvl.parLines)
+            : tr.overlayDescLess(lvl.parLines);
 
         if (currentLevelIndex < LEVELS.length - 1) {
           overlayNextBtn.classList.remove('hidden');
@@ -1213,16 +1371,10 @@
       } else if (!allBananasCollected) {
         execution.status = 'error';
         const remaining = world.bananas.filter(b => !b.collected).length;
-        setStatus(
-          'error',
-          `Almost there! Sammy still missed <strong>${remaining} fish</strong>. Remember to call <code>collect()</code> when swimming over a fish!`
-        );
+        setStatus('error', tr.statusMissedFish(remaining));
       } else {
         execution.status = 'error';
-        setStatus(
-          'error',
-          `All fish caught, but Sammy didn't reach the <strong>Harbor Buoy</strong>! Add a few more moves to finish the swim.`
-        );
+        setStatus('error', tr.statusMissedGoal);
       }
 
       updateControlButtons();
@@ -1760,21 +1912,22 @@
     runBtn.addEventListener('click', handleRun);
     stepBtn.addEventListener('click', handleStep);
     resetBtn.addEventListener('click', resetSimulation);
+    langToggleBtn.addEventListener('click', toggleLanguage);
 
     hintBtn.addEventListener('click', () => {
       const level = LEVELS[currentLevelIndex];
       codeInput.value = level.hintCode;
       updateLineNumbers();
       resetSimulation();
-      setStatus('info', 'Hint code loaded! Press <strong>Run Code</strong> to watch how it solves the level.');
+      setStatus('info', t().statusHintLoaded);
     });
 
     starterBtn.addEventListener('click', () => {
       const level = LEVELS[currentLevelIndex];
-      codeInput.value = level.starterCode;
+      codeInput.value = t().levels[level.id].starterCode;
       updateLineNumbers();
       resetSimulation();
-      setStatus('info', 'Starter code restored.');
+      setStatus('info', t().statusStarterRestored);
     });
 
     overlayRetryBtn.addEventListener('click', resetSimulation);
