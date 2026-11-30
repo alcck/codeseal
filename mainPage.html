@@ -1,0 +1,1796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CodeSeal — Interactive Seal Coding Puzzle</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #0f172a;
+      color: #f8fafc;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    .font-code {
+      font-family: 'Fira Code', monospace;
+    }
+
+    /* Custom Code Editor with Line Numbers & Active Line Highlight */
+    .editor-container {
+      position: relative;
+      display: flex;
+      background: #0b1120;
+      border: 1px solid #1e293b;
+      border-radius: 0.75rem;
+      overflow: hidden;
+      min-height: 250px;
+    }
+
+    .line-numbers {
+      width: 46px;
+      padding: 14px 8px;
+      background: #080d1a;
+      color: #475569;
+      text-align: right;
+      user-select: none;
+      font-family: 'Fira Code', monospace;
+      font-size: 14px;
+      line-height: 24px;
+      border-right: 1px solid #1e293b;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .line-num-item {
+      height: 24px;
+      padding-right: 4px;
+      border-radius: 4px;
+      transition: background-color 0.15s, color 0.15s;
+    }
+
+    .line-num-item.active-line {
+      background-color: rgba(250, 204, 21, 0.22);
+      color: #fde047;
+      font-weight: 600;
+    }
+
+    .code-area-wrapper {
+      position: relative;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .active-line-backdrop {
+      position: absolute;
+      top: 14px;
+      left: 0;
+      right: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .highlight-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 24px;
+      background: linear-gradient(90deg, rgba(250, 204, 21, 0.18) 0%, rgba(250, 204, 21, 0.05) 100%);
+      border-left: 3px solid #facc15;
+      transition: top 0.12s ease-out, opacity 0.15s ease;
+    }
+
+    #codeInput {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      min-height: 250px;
+      padding: 14px 16px;
+      background: transparent;
+      color: #e2e8f0;
+      border: none;
+      outline: none;
+      resize: none;
+      font-family: 'Fira Code', monospace;
+      font-size: 14px;
+      line-height: 24px;
+      tab-size: 2;
+      white-space: pre;
+      overflow: auto;
+    }
+
+    #codeInput::placeholder {
+      color: #475569;
+    }
+
+    /* Custom range slider */
+    input[type="range"] {
+      accent-color: #10b981;
+      cursor: pointer;
+    }
+
+    /* Game Canvas Responsive Container */
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      max-height: 460px;
+      border-radius: 0.875rem;
+      overflow: hidden;
+      box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.45);
+      background: #0c4a6e;
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Subtle pulse animation for buttons */
+    .btn-primary {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+    .btn-primary:active:not(:disabled) {
+      transform: translateY(0);
+    }
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .chip-cmd {
+      transition: all 0.12s ease;
+    }
+    .chip-cmd:hover {
+      background-color: #1e293b;
+      border-color: #38bdf8;
+      transform: translateY(-1px);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation Bar -->
+  <header class="bg-slate-900/90 border-b border-slate-800 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-30 backdrop-blur">
+    <div class="flex items-center gap-3">
+      <div class="relative w-10 h-10 rounded-xl bg-gradient-to-br from-sky-300 to-cyan-500 flex items-center justify-center text-slate-950 font-extrabold text-xl shadow-lg">
+        <span>🦭</span>
+        <span class="absolute -bottom-1 -right-1 text-xs bg-slate-900 rounded-full px-1 leading-tight border border-cyan-400/50">🐟</span>
+      </div>
+      <div>
+        <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white flex items-center gap-2">
+          CodeSeal
+          <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">MVP</span>
+        </h1>
+        <p class="text-xs text-slate-400 hidden sm:block">Guide Sammy the Seal through open water to collect fish &amp; reach the harbor buoy</p>
+      </div>
+    </div>
+
+    <!-- Level Selector Pills -->
+    <div class="flex items-center gap-2 flex-wrap" id="levelSelector">
+      <!-- Populated dynamically -->
+    </div>
+  </header>
+
+  <!-- Main Split-Screen Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- LEFT PANEL: 2D Grid World, Status Banner & Speed Controls -->
+    <section class="lg:col-span-6 flex flex-col gap-4 bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl">
+      <!-- Level Header & Objective -->
+      <div class="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="levelBadge" class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-sky-500/15 text-sky-300 border border-sky-500/30">
+              Level 1
+            </span>
+            <h2 id="levelTitle" class="text-lg font-bold text-white">Glacier Path</h2>
+          </div>
+          <p id="levelGoalText" class="text-sm text-slate-300 mt-1">
+            Catch all fish and swim to the glowing Harbor Buoy.
+          </p>
+        </div>
+
+        <!-- Star Rating Display -->
+        <div class="flex flex-col items-end bg-slate-950/70 border border-slate-800 px-3 py-1.5 rounded-xl">
+          <div id="starDisplay" class="text-lg tracking-widest text-slate-600 select-none" title="Earn 3 stars by solving within the target line count!">
+            ★★★
+          </div>
+          <span id="parLinesText" class="text-[11px] text-slate-400 font-medium">3★ Target: ≤ 4 lines</span>
+        </div>
+      </div>
+
+      <!-- Canvas Viewport -->
+      <div class="canvas-wrapper border-2 border-slate-800">
+        <canvas id="gameCanvas"></canvas>
+
+        <!-- Victory / Feedback Overlay Banner inside Canvas -->
+        <div id="canvasOverlay" class="hidden absolute inset-0 bg-slate-950/80 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center z-20 transition-opacity">
+          <div id="overlayEmoji" class="text-5xl mb-2">🎉</div>
+          <h3 id="overlayTitle" class="text-2xl font-extrabold text-white">Level Complete!</h3>
+          <div id="overlayStars" class="text-3xl my-2 tracking-widest text-amber-400">★★★</div>
+          <p id="overlayDesc" class="text-sm text-slate-300 max-w-sm mb-5">
+            Awesome job! You solved the puzzle cleanly.
+          </p>
+          <div class="flex items-center gap-3">
+            <button id="overlayRetryBtn" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm border border-slate-700 transition">
+              Replay Level
+            </button>
+            <button id="overlayNextBtn" class="btn-primary px-5 py-2.5 rounded-xl text-slate-950 font-bold text-sm">
+              Next Level →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Bar: Live Telemetry & Speed Control -->
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-950/60 border border-slate-800/80 rounded-xl px-4 py-3">
+        <div class="flex items-center gap-4 text-xs sm:text-sm">
+          <div class="flex items-center gap-1.5">
+            <span>🐟</span>
+            <span class="text-slate-400">Fish:</span>
+            <span id="bananaCounter" class="font-bold text-sky-300">0 / 1</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span>🐾</span>
+            <span class="text-slate-400">Steps:</span>
+            <span id="stepCounter" class="font-bold text-cyan-300">0</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <label for="speedSlider" class="text-xs font-medium text-slate-400">Speed:</label>
+          <input id="speedSlider" type="range" min="0.5" max="2.5" step="0.5" value="1" class="w-24 sm:w-28" />
+          <span id="speedLabel" class="text-xs font-code font-semibold text-emerald-400 w-9 text-right">1.0x</span>
+        </div>
+      </div>
+
+      <!-- Status / Console Feedback Banner -->
+      <div id="statusBanner" class="rounded-xl px-4 py-3 text-sm border bg-slate-950/80 border-slate-800 text-slate-300 flex items-start gap-2.5">
+        <span id="statusIcon" class="text-base mt-0.5">💡</span>
+        <div class="flex-1">
+          <p id="statusMessage" class="leading-relaxed">Write Python commands on the right and press <strong>Run Code</strong> to guide Sammy!</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT PANEL: Code Editor, Command Reference & Execution Controls -->
+    <section class="lg:col-span-6 flex flex-col gap-4 bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl">
+      <!-- Editor Toolbar -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="w-3 h-3 rounded-full bg-rose-500/80"></span>
+          <span class="w-3 h-3 rounded-full bg-amber-400/80"></span>
+          <span class="w-3 h-3 rounded-full bg-emerald-500/80"></span>
+          <span class="ml-1 text-xs font-code text-slate-400">solution.py</span>
+          <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">Python 3</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="hintBtn" class="px-3 py-1.5 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-500/30 text-xs font-semibold transition">
+            💡 Load Hint
+          </button>
+          <button id="starterBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-semibold transition">
+            ↺ Starter Code
+          </button>
+        </div>
+      </div>
+
+      <!-- Command Quick-Reference Cheat Sheet -->
+      <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3">
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2 flex items-center justify-between">
+          <span>Quick Commands (Click to insert)</span>
+          <span class="text-slate-500 font-normal">Supports Python <code class="text-slate-300">for</code> &amp; <code class="text-slate-300">if</code></span>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" data-insert="move(1)" class="chip-cmd font-code text-xs px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700/80 text-emerald-300">
+            move(steps)
+          </button>
+          <button type="button" data-insert="turn_left()" class="chip-cmd font-code text-xs px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700/80 text-sky-300">
+            turn_left()
+          </button>
+          <button type="button" data-insert="turn_right()" class="chip-cmd font-code text-xs px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700/80 text-sky-300">
+            turn_right()
+          </button>
+          <button type="button" data-insert="collect()" class="chip-cmd font-code text-xs px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700/80 text-amber-300">
+            collect()
+          </button>
+          <button type="button" data-insert="if is_blocked():\n  turn_right()" class="chip-cmd font-code text-xs px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700/80 text-purple-300">
+            is_blocked()
+          </button>
+          <button type="button" data-insert="for i in range(3):\n  " class="chip-cmd font-code text-xs px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700/80 text-rose-300">
+            for loop
+          </button>
+        </div>
+      </div>
+
+      <!-- Code Editor with Line Numbers and Active Highlighting -->
+      <div class="editor-container">
+        <div id="lineNumbers" class="line-numbers" aria-hidden="true"></div>
+        <div class="code-area-wrapper">
+          <div class="active-line-backdrop">
+            <div id="activeLineHighlight" class="highlight-bar opacity-0"></div>
+          </div>
+          <textarea
+            id="codeInput"
+            spellcheck="false"
+            autocapitalize="off"
+            autocomplete="off"
+            autocorrect="off"
+            placeholder="# Write your Python commands here..."
+          ></textarea>
+        </div>
+      </div>
+
+      <!-- Execution Controls -->
+      <div class="grid grid-cols-3 gap-3 pt-1">
+        <button id="runBtn" class="btn-primary py-3 px-4 rounded-xl text-slate-950 font-extrabold text-sm flex items-center justify-center gap-2">
+          <span>▶</span>
+          <span>Run Code</span>
+        </button>
+
+        <button id="stepBtn" class="py-3 px-4 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 font-bold text-sm flex items-center justify-center gap-2 transition disabled:opacity-50">
+          <span>⏭</span>
+          <span>Step</span>
+        </button>
+
+        <button id="resetBtn" class="py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold text-sm flex items-center justify-center gap-2 transition">
+          <span>⏹</span>
+          <span>Reset</span>
+        </button>
+      </div>
+
+      <!-- Concept Tip Card -->
+      <div id="conceptCard" class="rounded-xl bg-slate-950/60 border border-slate-800/80 p-3.5 text-xs text-slate-300 leading-relaxed">
+        <strong class="text-sky-400">Concept — Sequence &amp; Turns:</strong>
+        Python programs run from top to bottom. Use <code class="font-code text-emerald-300">move(steps)</code> to swim forward through open water, and <code class="font-code text-sky-300">collect()</code> when swimming over a fish!
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /**
+     * =========================================================================
+     * CODESEAL — INTERACTIVE PYTHON SEAL CODING PUZZLE PROTOTYPE
+     * =========================================================================
+     */
+
+    // -------------------------------------------------------------------------
+    // 1. LEVEL DEFINITIONS
+    // '~' = Solid Pack-Ice Border Wall (Impassable)
+    // '#' = Floating Ice Floe / Glacier Obstacle (Impassable)
+    // '.' = Open Arctic Ocean Water Channel (Swimmable)
+    // 'B' = Swimming Arctic Fish Collectible
+    // 'G' = Floating Arctic Harbor Buoy (Goal)
+    // -------------------------------------------------------------------------
+    const LEVELS = [
+      {
+        id: 1,
+        name: "Arctic Channel",
+        conceptTitle: "Sequence & Snake_Case Functions",
+        conceptText: "Python commands run top-to-bottom without semicolons. Call move(steps) to swim forward, turn_right() or turn_left() to pivot 90°, and collect() when Sammy reaches a fish.",
+        goalText: "Catch the silver fish in the channel and swim to the floating Harbor Buoy.",
+        parLines: 5,
+        grid: [
+          "~ ~ ~ ~ ~ ~ ~ ~",
+          "~ . . . . . . ~",
+          "~ . . . B . . ~",
+          "~ . # # . # . ~",
+          "~ . . . G . . ~",
+          "~ ~ ~ ~ ~ ~ ~ ~"
+        ],
+        start: { x: 1, y: 2, dir: 1 }, // Facing East
+        starterCode: `# Swim 3 water tiles East to the fish\nmove(3)\ncollect()\n\n# Now turn South and swim to the Harbor Buoy!\n`,
+        hintCode: `move(3)\ncollect()\nturn_right()\nmove(2)`
+      },
+      {
+        id: 2,
+        name: "Ice Floe Zigzag",
+        conceptTitle: "Python for Loops & Indentation",
+        conceptText: "Notice the repeating zigzag channel! Use a Python loop: for i in range(3): and indent all commands inside the loop with 2 or 4 spaces to earn 3 stars.",
+        goalText: "Catch all 3 fish swimming along the ice-floe zigzag and reach the Harbor Buoy.",
+        parLines: 7,
+        grid: [
+          "~ ~ ~ ~ ~ ~ ~ ~",
+          "~ . B . # . . ~",
+          "~ # . B . # . ~",
+          "~ . # . B . . ~",
+          "~ . . # . G . ~",
+          "~ ~ ~ ~ ~ ~ ~ ~"
+        ],
+        start: { x: 1, y: 1, dir: 1 }, // Facing East
+        starterCode: `# Repeat the water-channel zigzag 3 times:\nfor i in range(3):\n  collect()\n  move(1)\n  # Turn, swim South, and face East again\n  `,
+        hintCode: `for i in range(3):\n  collect()\n  move(1)\n  turn_right()\n  move(1)\n  turn_left()`
+      },
+      {
+        id: 3,
+        name: "Glacier Lagoon",
+        conceptTitle: "Conditionals with if is_blocked():",
+        conceptText: "Combine a loop with if is_blocked(): followed by an indented turn_right() so Sammy automatically turns clockwise whenever an ice floe blocks the water ahead!",
+        goalText: "Swim around the glacier spiral, catch all 3 fish, and reach the Harbor Buoy.",
+        parLines: 7,
+        grid: [
+          "~ ~ ~ ~ ~ ~ ~ ~",
+          "~ . . B . . . ~",
+          "~ ~ ~ ~ ~ ~ . ~",
+          "~ . # G # . B ~",
+          "~ . # . B . . ~",
+          "~ ~ ~ ~ ~ ~ ~ ~"
+        ],
+        start: { x: 1, y: 1, dir: 1 }, // Facing East
+        starterCode: `# Swim 12 tiles through the glacier lagoon.\n# Whenever is_blocked() is True, turn right!\nfor i in range(12):\n  collect()\n  if is_blocked():\n    # Add indented turn command here\n  move(1)`,
+        hintCode: `for i in range(12):\n  collect()\n  if is_blocked():\n    turn_right()\n  move(1)`
+      }
+    ];
+
+    // Direction vectors: 0=North, 1=East, 2=South, 3=West
+    const DIR_VECTORS = [
+      { dx: 0, dy: -1, angle: -Math.PI / 2 },
+      { dx: 1, dy: 0, angle: 0 },
+      { dx: 0, dy: 1, angle: Math.PI / 2 },
+      { dx: -1, dy: 0, angle: Math.PI }
+    ];
+
+    // -------------------------------------------------------------------------
+    // 2. DOM ELEMENTS & APPLICATION STATE
+    // -------------------------------------------------------------------------
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const levelSelector = document.getElementById('levelSelector');
+    const levelBadge = document.getElementById('levelBadge');
+    const levelTitle = document.getElementById('levelTitle');
+    const levelGoalText = document.getElementById('levelGoalText');
+    const starDisplay = document.getElementById('starDisplay');
+    const parLinesText = document.getElementById('parLinesText');
+    const bananaCounter = document.getElementById('bananaCounter');
+    const stepCounter = document.getElementById('stepCounter');
+    const speedSlider = document.getElementById('speedSlider');
+    const speedLabel = document.getElementById('speedLabel');
+    const statusBanner = document.getElementById('statusBanner');
+    const statusIcon = document.getElementById('statusIcon');
+    const statusMessage = document.getElementById('statusMessage');
+    const conceptCard = document.getElementById('conceptCard');
+
+    const codeInput = document.getElementById('codeInput');
+    const lineNumbers = document.getElementById('lineNumbers');
+    const activeLineHighlight = document.getElementById('activeLineHighlight');
+
+    const runBtn = document.getElementById('runBtn');
+    const stepBtn = document.getElementById('stepBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const hintBtn = document.getElementById('hintBtn');
+    const starterBtn = document.getElementById('starterBtn');
+
+    const canvasOverlay = document.getElementById('canvasOverlay');
+    const overlayEmoji = document.getElementById('overlayEmoji');
+    const overlayTitle = document.getElementById('overlayTitle');
+    const overlayStars = document.getElementById('overlayStars');
+    const overlayDesc = document.getElementById('overlayDesc');
+    const overlayRetryBtn = document.getElementById('overlayRetryBtn');
+    const overlayNextBtn = document.getElementById('overlayNextBtn');
+
+    let currentLevelIndex = 0;
+    const completedStars = {}; // levelIndex -> stars (1..3)
+
+    // Logical World State
+    let world = null;
+
+    // Visual Tween State
+    const visual = {
+      x: 1,
+      y: 1,
+      angle: 0,
+      bumpX: 0,
+      bumpY: 0,
+      collectPop: 0,
+      particles: []
+    };
+
+    // Execution Engine State
+    const execution = {
+      status: 'idle', // 'idle' | 'running' | 'paused' | 'won' | 'error'
+      queue: [],
+      currentAction: null,
+      actionProgress: 0,
+      stepCount: 0,
+      speedMultiplier: 1.0,
+      activeLine: null,
+      sourceLinesCount: 0
+    };
+
+    // -------------------------------------------------------------------------
+    // 3. LEVEL INITIALIZATION & UI HELPERS
+    // -------------------------------------------------------------------------
+    function renderLevelSelector() {
+      levelSelector.innerHTML = '';
+      LEVELS.forEach((lvl, idx) => {
+        const btn = document.createElement('button');
+        const isCurrent = idx === currentLevelIndex;
+        const stars = completedStars[idx] || 0;
+        btn.className = `px-3 py-1.5 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 ${
+          isCurrent
+            ? 'bg-sky-500/20 border-sky-400 text-sky-200 shadow-sm'
+            : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200 hover:border-slate-700'
+        }`;
+        const starBadge = stars > 0 ? `<span class="text-amber-400">${'★'.repeat(stars)}</span>` : '';
+        btn.innerHTML = `<span>Lvl ${lvl.id}</span>${starBadge}`;
+        btn.addEventListener('click', () => loadLevel(idx, false));
+        levelSelector.appendChild(btn);
+      });
+    }
+
+    function parseLevelGrid(rawRows) {
+      const tiles = [];
+      const bananas = [];
+      let goal = { x: 1, y: 1 };
+
+      rawRows.forEach((rowStr, y) => {
+        const cells = rowStr.trim().split(/\s+/);
+        const row = [];
+        cells.forEach((cell, x) => {
+          if (cell === 'B') {
+            bananas.push({ x, y, collected: false });
+            row.push('.');
+          } else if (cell === 'G') {
+            goal = { x, y };
+            row.push('G');
+          } else {
+            row.push(cell);
+          }
+        });
+        tiles.push(row);
+      });
+
+      return {
+        width: tiles[0].length,
+        height: tiles.length,
+        tiles,
+        bananas,
+        goal
+      };
+    }
+
+    function loadLevel(index, keepCode = false) {
+      currentLevelIndex = index;
+      const lvl = LEVELS[index];
+
+      levelBadge.textContent = `Level ${lvl.id}`;
+      levelTitle.textContent = lvl.name;
+      levelGoalText.textContent = lvl.goalText;
+      parLinesText.textContent = `3★ Target: ≤ ${lvl.parLines} lines`;
+      conceptCard.innerHTML = `<strong class="text-sky-400">Concept — ${lvl.conceptTitle}:</strong> ${lvl.conceptText}`;
+
+      const savedStars = completedStars[index] || 0;
+      updateStarDisplay(savedStars);
+
+      if (!keepCode) {
+        codeInput.value = lvl.starterCode;
+        updateLineNumbers();
+      }
+
+      renderLevelSelector();
+      resetSimulation();
+    }
+
+    function resetSimulation() {
+      const lvl = LEVELS[currentLevelIndex];
+      const parsed = parseLevelGrid(lvl.grid);
+
+      world = {
+        ...parsed,
+        player: {
+          x: lvl.start.x,
+          y: lvl.start.y,
+          dir: lvl.start.dir
+        }
+      };
+
+      visual.x = world.player.x;
+      visual.y = world.player.y;
+      visual.angle = DIR_VECTORS[world.player.dir].angle;
+      visual.bumpX = 0;
+      visual.bumpY = 0;
+      visual.collectPop = 0;
+      visual.particles = [];
+
+      execution.status = 'idle';
+      execution.queue = [];
+      execution.currentAction = null;
+      execution.actionProgress = 0;
+      execution.stepCount = 0;
+      execution.activeLine = null;
+
+      canvasOverlay.classList.add('hidden');
+      highlightEditorLine(null);
+      updateTelemetry();
+      updateControlButtons();
+      setStatus('info', 'Write Python commands on the right and press <strong>Run Code</strong> to guide Sammy!');
+    }
+
+    function updateStarDisplay(stars) {
+      const filled = '★'.repeat(stars);
+      const empty = '☆'.repeat(3 - stars);
+      starDisplay.innerHTML = `<span class="text-amber-400">${filled}</span><span class="text-slate-600">${empty}</span>`;
+    }
+
+    function updateTelemetry() {
+      if (!world) return;
+      const collected = world.bananas.filter(b => b.collected).length;
+      bananaCounter.textContent = `${collected} / ${world.bananas.length}`;
+      stepCounter.textContent = `${execution.stepCount}`;
+    }
+
+    function setStatus(type, htmlMsg) {
+      const styles = {
+        info: {
+          cls: 'bg-slate-950/80 border-slate-800 text-slate-300',
+          icon: '💡'
+        },
+        running: {
+          cls: 'bg-sky-950/50 border-sky-500/40 text-sky-200',
+          icon: '🦭'
+        },
+        success: {
+          cls: 'bg-emerald-950/60 border-emerald-500/40 text-emerald-200',
+          icon: '🏆'
+        },
+        error: {
+          cls: 'bg-rose-950/60 border-rose-500/40 text-rose-200',
+          icon: '⚠️'
+        }
+      };
+      const cfg = styles[type] || styles.info;
+      statusBanner.className = `rounded-xl px-4 py-3 text-sm border flex items-start gap-2.5 transition-colors ${cfg.cls}`;
+      statusIcon.textContent = cfg.icon;
+      statusMessage.innerHTML = htmlMsg;
+    }
+
+    function updateControlButtons() {
+      const isRunning = execution.status === 'running';
+      runBtn.disabled = isRunning;
+      stepBtn.disabled = isRunning;
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. CODE EDITOR LINE NUMBERS, SCROLL SYNC & ACTIVE LINE HIGHLIGHT
+    // -------------------------------------------------------------------------
+    function updateLineNumbers() {
+      const lines = codeInput.value.split('\n');
+      const count = Math.max(lines.length, 10);
+      lineNumbers.innerHTML = Array.from({ length: count }, (_, idx) => {
+        const lineNum = idx + 1;
+        const isActive = execution.activeLine === lineNum ? ' active-line' : '';
+        return `<div class="line-num-item${isActive}" data-line="${lineNum}">${lineNum}</div>`;
+      }).join('');
+      syncEditorScroll();
+    }
+
+    function syncEditorScroll() {
+      lineNumbers.scrollTop = codeInput.scrollTop;
+      if (execution.activeLine !== null) {
+        const topOffset = (execution.activeLine - 1) * 24 - codeInput.scrollTop;
+        activeLineHighlight.style.top = `${topOffset}px`;
+      }
+    }
+
+    function highlightEditorLine(lineNumber) {
+      execution.activeLine = lineNumber;
+      updateLineNumbers();
+      if (lineNumber === null) {
+        activeLineHighlight.classList.add('opacity-0');
+        return;
+      }
+      const topOffset = (lineNumber - 1) * 24 - codeInput.scrollTop;
+      activeLineHighlight.style.top = `${topOffset}px`;
+      activeLineHighlight.classList.remove('opacity-0');
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. PYTHON-TO-JS SANDBOXED COMPILER & ACTION QUEUE GENERATOR
+    // -------------------------------------------------------------------------
+    function countEffectiveCodeLines(code) {
+      return code
+        .split('\n')
+        .map(l => l.trim())
+        .filter(l => l.length > 0 && !l.startsWith('#')).length;
+    }
+
+    function stripPythonComment(line) {
+      let inSingle = false;
+      let inDouble = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === "'" && !inDouble && line[i - 1] !== '\\') inSingle = !inSingle;
+        else if (ch === '"' && !inSingle && line[i - 1] !== '\\') inDouble = !inDouble;
+        else if (ch === '#' && !inSingle && !inDouble) {
+          return line.slice(0, i);
+        }
+      }
+      return line;
+    }
+
+    function translatePythonCondition(expr) {
+      return expr
+        .replace(/\bTrue\b/g, 'true')
+        .replace(/\bFalse\b/g, 'false')
+        .replace(/\bNone\b/g, 'null')
+        .replace(/\band\b/g, '&&')
+        .replace(/\bor\b/g, '||')
+        .replace(/\bnot\b/g, '!')
+        .replace(/\bnot\s+in\b/g, '!');
+    }
+
+    function transpilePythonToJS(rawCode) {
+      const rawLines = rawCode.split('\n');
+      const indentStack = [0];
+      const outputLines = [];
+      const declaredVars = new Set();
+      let expectIndent = false;
+      let lastBlockLine = 1;
+
+      for (let idx = 0; idx < rawLines.length; idx++) {
+        const lineNum = idx + 1;
+        const expanded = rawLines[idx].replace(/\t/g, '  ');
+        const withoutComment = stripPythonComment(expanded);
+        const trimmed = withoutComment.trim();
+
+        if (!trimmed) {
+          outputLines.push('');
+          continue;
+        }
+
+        const indent = withoutComment.length - withoutComment.trimStart().length;
+
+        if (expectIndent && indent <= indentStack[indentStack.length - 1]) {
+          throw new Error(`IndentationError on line ${lineNum}: expected an indented block after line ${lastBlockLine}.`);
+        }
+        expectIndent = false;
+
+        if (indent > indentStack[indentStack.length - 1]) {
+          throw new Error(`IndentationError on line ${lineNum}: unexpected indent.`);
+        }
+
+        while (indent < indentStack[indentStack.length - 1]) {
+          indentStack.pop();
+          outputLines.push('}');
+        }
+
+        if (indent !== indentStack[indentStack.length - 1]) {
+          throw new Error(`IndentationError on line ${lineNum}: unindent does not match any outer indentation level.`);
+        }
+
+        // Convert Python control flow & statements into line-tracked JS
+        let jsStmt = '';
+
+        // for <var> in range(...):
+        const forRangeMatch = trimmed.match(/^for\s+([a-zA-Z_]\w*)\s+in\s+range\((.+)\)\s*:$/);
+        // while <cond>:
+        const whileMatch = trimmed.match(/^while\s+(.+)\s*:$/);
+        // if <cond>:
+        const ifMatch = trimmed.match(/^if\s+(.+)\s*:$/);
+        // elif <cond>:
+        const elifMatch = trimmed.match(/^elif\s+(.+)\s*:$/);
+        // else:
+        const elseMatch = trimmed.match(/^else\s*:$/);
+        // def <fn>(<params>):
+        const defMatch = trimmed.match(/^def\s+([a-zA-Z_]\w*)\s*\(([^)]*)\)\s*:$/);
+
+        if (forRangeMatch) {
+          const iterVar = forRangeMatch[1];
+          const args = forRangeMatch[2].split(',').map(a => a.trim()).filter(Boolean);
+          let startExpr = '0';
+          let stopExpr = '0';
+          let stepExpr = '1';
+          if (args.length === 1) {
+            stopExpr = args[0];
+          } else if (args.length === 2) {
+            startExpr = args[0];
+            stopExpr = args[1];
+          } else if (args.length === 3) {
+            startExpr = args[0];
+            stopExpr = args[1];
+            stepExpr = args[2];
+          } else {
+            throw new Error(`TypeError on line ${lineNum}: range() expects 1 to 3 arguments.`);
+          }
+          jsStmt = `__markLine(${lineNum}); for (let ${iterVar} = (${startExpr}); (${stepExpr}) >= 0 ? ${iterVar} < (${stopExpr}) : ${iterVar} > (${stopExpr}); ${iterVar} += (${stepExpr})) { __guardLoop();`;
+          indentStack.push(indent + 2); // placeholder until next indented line sets actual indent
+          // Mark dynamic indent so any positive indent (> current) is accepted on next line
+          indentStack[indentStack.length - 1] = indent + 0.5;
+          expectIndent = true;
+          lastBlockLine = lineNum;
+        } else if (whileMatch) {
+          const cond = translatePythonCondition(whileMatch[1]);
+          jsStmt = `__markLine(${lineNum}); while (${cond}) { __guardLoop();`;
+          indentStack.push(indent + 0.5);
+          expectIndent = true;
+          lastBlockLine = lineNum;
+        } else if (ifMatch) {
+          const cond = translatePythonCondition(ifMatch[1]);
+          jsStmt = `__markLine(${lineNum}); if (${cond}) {`;
+          indentStack.push(indent + 0.5);
+          expectIndent = true;
+          lastBlockLine = lineNum;
+        } else if (elifMatch) {
+          const cond = translatePythonCondition(elifMatch[1]);
+          jsStmt = `else if (${cond}) {`;
+          indentStack.push(indent + 0.5);
+          expectIndent = true;
+          lastBlockLine = lineNum;
+        } else if (elseMatch) {
+          jsStmt = `else {`;
+          indentStack.push(indent + 0.5);
+          expectIndent = true;
+          lastBlockLine = lineNum;
+        } else if (defMatch) {
+          const fnName = defMatch[1];
+          const params = defMatch[2];
+          jsStmt = `function ${fnName}(${params}) {`;
+          indentStack.push(indent + 0.5);
+          expectIndent = true;
+          lastBlockLine = lineNum;
+        } else {
+          // Check if this is the first line inside a newly opened block and lock in its real indent
+          if (indentStack[indentStack.length - 1] % 1 !== 0) {
+            indentStack[indentStack.length - 1] = indent;
+          }
+
+          if (trimmed.endsWith(':')) {
+            throw new Error(`SyntaxError on line ${lineNum}: invalid block header "${trimmed}".`);
+          }
+
+          let expr = translatePythonCondition(trimmed);
+          // Handle simple variable assignment: x = ...
+          const assignMatch = expr.match(/^([a-zA-Z_]\w*)\s*=(?!=)\s*(.+)$/);
+          if (assignMatch) {
+            const varName = assignMatch[1];
+            const rhs = assignMatch[2];
+            if (!declaredVars.has(varName)) {
+              declaredVars.add(varName);
+              jsStmt = `__markLine(${lineNum}); let ${varName} = ${rhs};`;
+            } else {
+              jsStmt = `__markLine(${lineNum}); ${varName} = ${rhs};`;
+            }
+          } else {
+            jsStmt = `__markLine(${lineNum}); ${expr};`;
+          }
+        }
+
+        // Lock in real indent if we just entered a block on a non-header line
+        if (!expectIndent && indentStack[indentStack.length - 1] % 1 !== 0) {
+          indentStack[indentStack.length - 1] = indent;
+        }
+
+        outputLines.push(jsStmt);
+      }
+
+      if (expectIndent) {
+        throw new Error(`IndentationError on line ${lastBlockLine}: expected an indented block at end of file.`);
+      }
+
+      while (indentStack.length > 1) {
+        indentStack.pop();
+        outputLines.push('}');
+      }
+
+      return outputLines.join('\n');
+    }
+
+    function buildActionQueueFromCode(rawCode) {
+      let guardedSource = '';
+      try {
+        guardedSource = transpilePythonToJS(rawCode);
+      } catch (pyErr) {
+        return {
+          ok: false,
+          error: pyErr.message
+        };
+      }
+
+      // Clone initial level world to simulate logical commands deterministically
+      const lvl = LEVELS[currentLevelIndex];
+      const parsed = parseLevelGrid(lvl.grid);
+      const sim = {
+        ...parsed,
+        player: {
+          x: lvl.start.x,
+          y: lvl.start.y,
+          dir: lvl.start.dir
+        }
+      };
+
+      const actions = [];
+      let currentLine = 1;
+      let loopTicks = 0;
+      const MAX_STEPS = 200;
+      const MAX_LOOP_TICKS = 1500;
+
+      function isTileBlocked(tx, ty) {
+        if (tx < 0 || ty < 0 || tx >= sim.width || ty >= sim.height) return true;
+        const tile = sim.tiles[ty][tx];
+        return tile === '~' || tile === '#';
+      }
+
+      const api = {
+        __markLine(line) {
+          currentLine = line;
+        },
+        __guardLoop() {
+          loopTicks++;
+          if (loopTicks > MAX_LOOP_TICKS) {
+            throw new Error(`Infinite loop detected around line ${currentLine}! Check your loop condition.`);
+          }
+        },
+        move(steps = 1) {
+          const count = Math.floor(Number(steps));
+          if (isNaN(count) || count < 0) {
+            throw new Error(`Line ${currentLine}: move(steps) expects a positive integer.`);
+          }
+          for (let s = 0; s < count; s++) {
+            if (actions.length >= MAX_STEPS) {
+              throw new Error(`Maximum limit of ${MAX_STEPS} actions reached! Check for an infinite loop.`);
+            }
+            const vec = DIR_VECTORS[sim.player.dir];
+            const nextX = sim.player.x + vec.dx;
+            const nextY = sim.player.y + vec.dy;
+            const line = currentLine;
+
+            if (isTileBlocked(nextX, nextY)) {
+              const tileType = (nextX >= 0 && nextY >= 0 && nextX < sim.width && nextY < sim.height)
+                ? sim.tiles[nextY][nextX]
+                : 'edge';
+              const hazardName = tileType === '~' ? 'a solid pack-ice wall' : 'a floating ice floe';
+              actions.push({
+                type: 'bump',
+                fromX: sim.player.x,
+                fromY: sim.player.y,
+                dx: vec.dx,
+                dy: vec.dy,
+                line,
+                errorMsg: `Bonk on line ${line}! Sammy bumped into ${hazardName}. Turn toward open water before swimming!`
+              });
+              // Stop recording further steps after a collision
+              throw { isRuntimeStop: true };
+            } else {
+              const fromX = sim.player.x;
+              const fromY = sim.player.y;
+              sim.player.x = nextX;
+              sim.player.y = nextY;
+              actions.push({
+                type: 'move',
+                fromX,
+                fromY,
+                toX: nextX,
+                toY: nextY,
+                line
+              });
+            }
+          }
+        },
+        turn_right() {
+          if (actions.length >= MAX_STEPS) {
+            throw new Error(`Maximum limit of ${MAX_STEPS} actions reached!`);
+          }
+          const fromDir = sim.player.dir;
+          sim.player.dir = (sim.player.dir + 1) % 4;
+          actions.push({
+            type: 'turn',
+            fromDir,
+            toDir: sim.player.dir,
+            deltaAngle: Math.PI / 2,
+            line: currentLine
+          });
+        },
+        turn_left() {
+          if (actions.length >= MAX_STEPS) {
+            throw new Error(`Maximum limit of ${MAX_STEPS} actions reached!`);
+          }
+          const fromDir = sim.player.dir;
+          sim.player.dir = (sim.player.dir + 3) % 4;
+          actions.push({
+            type: 'turn',
+            fromDir,
+            toDir: sim.player.dir,
+            deltaAngle: -Math.PI / 2,
+            line: currentLine
+          });
+        },
+        collect() {
+          if (actions.length >= MAX_STEPS) {
+            throw new Error(`Maximum limit of ${MAX_STEPS} actions reached!`);
+          }
+          const fishIdx = sim.bananas.findIndex(
+            b => !b.collected && b.x === sim.player.x && b.y === sim.player.y
+          );
+          if (fishIdx !== -1) {
+            sim.bananas[fishIdx].collected = true;
+          }
+          actions.push({
+            type: 'collect',
+            x: sim.player.x,
+            y: sim.player.y,
+            fishIndex: fishIdx,
+            line: currentLine
+          });
+        },
+        is_blocked() {
+          const vec = DIR_VECTORS[sim.player.dir];
+          return isTileBlocked(sim.player.x + vec.dx, sim.player.y + vec.dy);
+        }
+      };
+
+      try {
+        const runner = new Function(
+          '__markLine',
+          '__guardLoop',
+          'move',
+          'turn_right',
+          'turn_left',
+          'collect',
+          'is_blocked',
+          `"use strict";\n${guardedSource}`
+        );
+        runner(
+          api.__markLine,
+          api.__guardLoop,
+          api.move,
+          api.turn_right,
+          api.turn_left,
+          api.collect,
+          api.is_blocked
+        );
+      } catch (err) {
+        if (!err || !err.isRuntimeStop) {
+          const friendlyMsg = err.name === 'ReferenceError'
+            ? `NameError on line ${currentLine}: ${err.message}`
+            : `SyntaxError on line ${currentLine}: ${err.message}`;
+          return {
+            ok: false,
+            error: friendlyMsg
+          };
+        }
+      }
+
+      return {
+        ok: true,
+        actions
+      };
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. EXECUTION CONTROLS (RUN, STEP, EVALUATION)
+    // -------------------------------------------------------------------------
+    function prepareExecution() {
+      resetSimulation();
+      const rawCode = codeInput.value;
+      execution.sourceLinesCount = countEffectiveCodeLines(rawCode);
+
+      const compiled = buildActionQueueFromCode(rawCode);
+      if (!compiled.ok) {
+        execution.status = 'error';
+        setStatus('error', `<strong>Python Error:</strong> ${compiled.error}`);
+        return false;
+      }
+
+      if (compiled.actions.length === 0) {
+        execution.status = 'error';
+        setStatus('error', 'No actions were executed! Try adding commands like <code>move(1)</code>.');
+        return false;
+      }
+
+      execution.queue = compiled.actions;
+      return true;
+    }
+
+    function handleRun() {
+      if (execution.status === 'idle') {
+        if (!prepareExecution()) return;
+      } else if (execution.status === 'won' || execution.status === 'error') {
+        if (!prepareExecution()) return;
+      }
+      execution.status = 'running';
+      updateControlButtons();
+      setStatus('running', 'Sammy is swimming through your commands...');
+    }
+
+    function handleStep() {
+      if (execution.status === 'idle' || execution.status === 'won' || execution.status === 'error') {
+        if (!prepareExecution()) return;
+        execution.status = 'paused';
+      }
+
+      if (!execution.currentAction && execution.queue.length > 0) {
+        startNextAction();
+      }
+      execution.status = 'paused';
+      updateControlButtons();
+    }
+
+    function startNextAction() {
+      if (execution.queue.length === 0) {
+        evaluateEndState();
+        return;
+      }
+      execution.currentAction = execution.queue.shift();
+      execution.actionProgress = 0;
+      highlightEditorLine(execution.currentAction.line);
+    }
+
+    function completeCurrentAction(action) {
+      if (action.type === 'move') {
+        world.player.x = action.toX;
+        world.player.y = action.toY;
+        visual.x = action.toX;
+        visual.y = action.toY;
+        execution.stepCount++;
+      } else if (action.type === 'turn') {
+        world.player.dir = action.toDir;
+        visual.angle = DIR_VECTORS[action.toDir].angle;
+        execution.stepCount++;
+      } else if (action.type === 'collect') {
+        if (action.fishIndex !== -1 && world.bananas[action.fishIndex]) {
+          world.bananas[action.fishIndex].collected = true;
+          spawnSparkles(action.x + 0.5, action.y + 0.5, '#38bdf8');
+        }
+        execution.stepCount++;
+      } else if (action.type === 'bump') {
+        visual.bumpX = 0;
+        visual.bumpY = 0;
+        execution.currentAction = null;
+        execution.status = 'error';
+        updateControlButtons();
+        setStatus('error', action.errorMsg);
+        return;
+      }
+
+      updateTelemetry();
+      execution.currentAction = null;
+
+      if (execution.queue.length === 0) {
+        evaluateEndState();
+      } else if (execution.status === 'running') {
+        startNextAction();
+      }
+    }
+
+    function evaluateEndState() {
+      highlightEditorLine(null);
+      const allBananasCollected = world.bananas.every(b => b.collected);
+      const atGoal = world.player.x === world.goal.x && world.player.y === world.goal.y;
+
+      if (allBananasCollected && atGoal) {
+        execution.status = 'won';
+        const lvl = LEVELS[currentLevelIndex];
+        let stars = 1;
+        if (execution.sourceLinesCount <= lvl.parLines) {
+          stars = 3;
+        } else if (execution.sourceLinesCount <= lvl.parLines + 2) {
+          stars = 2;
+        }
+
+        completedStars[currentLevelIndex] = Math.max(completedStars[currentLevelIndex] || 0, stars);
+        updateStarDisplay(completedStars[currentLevelIndex]);
+        renderLevelSelector();
+        spawnSparkles(world.goal.x + 0.5, world.goal.y + 0.5, '#facc15');
+
+        setStatus(
+          'success',
+          `<strong>Level Solved!</strong> Sammy caught every fish and reached the Harbor Buoy in <strong>${execution.sourceLinesCount}</strong> lines of code.`
+        );
+
+        overlayEmoji.textContent = stars === 3 ? '🏆' : '🎉';
+        overlayTitle.textContent = stars === 3 ? '3-Star Masterpiece!' : 'Level Complete!';
+        overlayStars.textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+        overlayDesc.textContent =
+          stars === 3
+            ? `Clean and concise! You solved ${lvl.name} in ${execution.sourceLinesCount} lines (target ≤ ${lvl.parLines}).`
+            : `Great swim! Try solving it in ${lvl.parLines} lines or fewer using loops to earn all 3 stars.`;
+
+        if (currentLevelIndex < LEVELS.length - 1) {
+          overlayNextBtn.classList.remove('hidden');
+        } else {
+          overlayNextBtn.classList.add('hidden');
+        }
+        canvasOverlay.classList.remove('hidden');
+      } else if (!allBananasCollected) {
+        execution.status = 'error';
+        const remaining = world.bananas.filter(b => !b.collected).length;
+        setStatus(
+          'error',
+          `Almost there! Sammy still missed <strong>${remaining} fish</strong>. Remember to call <code>collect()</code> when swimming over a fish!`
+        );
+      } else {
+        execution.status = 'error';
+        setStatus(
+          'error',
+          `All fish caught, but Sammy didn't reach the <strong>Harbor Buoy</strong>! Add a few more moves to finish the swim.`
+        );
+      }
+
+      updateControlButtons();
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. ANIMATION LOOP & 2D ARCTIC OCEAN RENDERER
+    // -------------------------------------------------------------------------
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        canvas.width = Math.floor(rect.width);
+        canvas.height = Math.floor(rect.height);
+      }
+    }
+
+    function spawnSparkles(gridX, gridY, color) {
+      for (let i = 0; i < 16; i++) {
+        const angle = (Math.PI * 2 * i) / 16 + Math.random() * 0.3;
+        const speed = 1.2 + Math.random() * 1.8;
+        visual.particles.push({
+          x: gridX,
+          y: gridY,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: 1.0,
+          color
+        });
+      }
+    }
+
+    function updateSimulation(dt) {
+      // Update splash & sparkle particles
+      for (let i = visual.particles.length - 1; i >= 0; i--) {
+        const p = visual.particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.life -= dt * 1.6;
+        if (p.life <= 0) {
+          visual.particles.splice(i, 1);
+        }
+      }
+
+      if (execution.status === 'running' && !execution.currentAction && execution.queue.length > 0) {
+        startNextAction();
+      }
+
+      const action = execution.currentAction;
+      if (!action) return;
+
+      const baseDuration = action.type === 'collect' ? 0.24 : 0.32;
+      const duration = baseDuration / execution.speedMultiplier;
+      execution.actionProgress = Math.min(1, execution.actionProgress + dt / duration);
+      const t = execution.actionProgress;
+      // Smooth easeInOutQuad
+      const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+      if (action.type === 'move') {
+        visual.x = action.fromX + (action.toX - action.fromX) * ease;
+        visual.y = action.fromY + (action.toY - action.fromY) * ease;
+        // Leave gentle foam bubbles in Sammy's swimming wake
+        if (Math.random() < 0.35) {
+          visual.particles.push({
+            x: visual.x + 0.5 + (Math.random() - 0.5) * 0.22,
+            y: visual.y + 0.5 + (Math.random() - 0.5) * 0.22,
+            vx: (Math.random() - 0.5) * 0.35,
+            vy: (Math.random() - 0.5) * 0.35,
+            life: 0.65,
+            color: 'rgba(224, 242, 254, 0.85)'
+          });
+        }
+      } else if (action.type === 'turn') {
+        const startAngle = DIR_VECTORS[action.fromDir].angle;
+        visual.angle = startAngle + action.deltaAngle * ease;
+      } else if (action.type === 'bump') {
+        const bumpMag = Math.sin(t * Math.PI) * 0.32;
+        visual.bumpX = action.dx * bumpMag;
+        visual.bumpY = action.dy * bumpMag;
+      } else if (action.type === 'collect') {
+        visual.collectPop = Math.sin(t * Math.PI) * 0.25;
+      }
+
+      if (t >= 1) {
+        visual.collectPop = 0;
+        completeCurrentAction(action);
+      }
+    }
+
+    function drawWorld(nowMs) {
+      if (!world) return;
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // Compute uniform tile size centered in canvas
+      const tileSize = Math.floor(Math.min(w / world.width, h / world.height));
+      const offsetX = Math.floor((w - tileSize * world.width) / 2);
+      const offsetY = Math.floor((h - tileSize * world.height) / 2);
+
+      // Outer pack-ice surround
+      ctx.fillStyle = '#0c4a6e';
+      ctx.fillRect(0, 0, w, h);
+
+      // Draw grid tiles
+      for (let y = 0; y < world.height; y++) {
+        for (let x = 0; x < world.width; x++) {
+          const px = offsetX + x * tileSize;
+          const py = offsetY + y * tileSize;
+          const tile = world.tiles[y][x];
+          const isEven = (x + y) % 2 === 0;
+
+          if (tile === '~') {
+            // Impassable Pack-Ice Border Wall
+            drawPackIceWall(px, py, tileSize, isEven);
+          } else {
+            // Playable Open Arctic Ocean Water Channel
+            ctx.fillStyle = isEven ? '#0284c7' : '#0369a1';
+            ctx.fillRect(px, py, tileSize, tileSize);
+
+            // Subtle underwater depth grid line
+            ctx.strokeStyle = 'rgba(186, 230, 253, 0.16)';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(px + 0.5, py + 0.5, tileSize - 1, tileSize - 1);
+
+            // Animated shimmering water currents & ripples
+            ctx.strokeStyle = 'rgba(186, 230, 253, 0.26)';
+            ctx.lineWidth = Math.max(1.5, tileSize * 0.03);
+            const waveOffset = Math.sin(nowMs / 450 + x * 0.9 + y * 1.1) * (tileSize * 0.05);
+            ctx.beginPath();
+            ctx.moveTo(px + tileSize * 0.22, py + tileSize * 0.38 + waveOffset);
+            ctx.quadraticCurveTo(
+              px + tileSize * 0.5,
+              py + tileSize * 0.28 + waveOffset,
+              px + tileSize * 0.78,
+              py + tileSize * 0.38 + waveOffset
+            );
+            ctx.stroke();
+
+            if (tile === '#') {
+              // Impassable Floating Ice Floe / Glacier Block inside channel
+              drawFloatingIceFloe(px, py, tileSize, nowMs, x + y);
+            } else if (tile === 'G') {
+              // Floating Arctic Harbor Buoy Goal
+              drawHarborBuoyGoal(px, py, tileSize, nowMs);
+            }
+          }
+        }
+      }
+
+      // Draw uncollected fish swimming happily in the water channels
+      world.bananas.forEach((b, idx) => {
+        if (!b.collected) {
+          const px = offsetX + b.x * tileSize;
+          const py = offsetY + b.y * tileSize;
+          const bob = Math.sin(nowMs / 250 + idx * 1.3) * (tileSize * 0.055);
+          const wiggle = Math.sin(nowMs / 170 + idx) * 0.16;
+          drawFish(px, py + bob, tileSize, idx === 0 && world.bananas.length > 1, wiggle, nowMs + idx * 200);
+        }
+      });
+
+      // Draw Sammy the Seal swimming in the water
+      const swimBobY = Math.sin(nowMs / 260) * (tileSize * 0.03);
+      const charCenterX = offsetX + (visual.x + visual.bumpX + 0.5) * tileSize;
+      const charCenterY = offsetY + (visual.y + visual.bumpY + 0.5) * tileSize + swimBobY;
+      drawSeal(charCenterX, charCenterY, tileSize * (1 + visual.collectPop), visual.angle, nowMs);
+
+      // Draw splash/foam particles
+      visual.particles.forEach(p => {
+        const px = offsetX + p.x * tileSize;
+        const py = offsetY + p.y * tileSize;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(px, py, Math.max(2.5, tileSize * 0.06), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+    }
+
+    function drawPackIceWall(px, py, size, isEven) {
+      // Deep water base beneath thick shelf ice
+      ctx.fillStyle = '#075985';
+      ctx.fillRect(px, py, size, size);
+
+      // Thick snow-covered ice shelf block
+      const inset = size * 0.05;
+      const w = size - inset * 2;
+      const h = size - inset * 2;
+
+      // Submerged cyan ice ledge
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.roundRect(px + inset, py + inset + size * 0.05, w, h - size * 0.04, size * 0.14);
+      ctx.fill();
+
+      // Crisp snowy top surface
+      ctx.fillStyle = isEven ? '#f0f9ff' : '#e0f2fe';
+      ctx.beginPath();
+      ctx.roundRect(px + inset, py + inset, w, h - size * 0.07, size * 0.14);
+      ctx.fill();
+
+      ctx.strokeStyle = '#7dd3fc';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+
+    function drawFloatingIceFloe(px, py, size, nowMs, seed) {
+      const bob = Math.sin(nowMs / 500 + seed) * (size * 0.02);
+      const cx = px + size * 0.5;
+      const cy = py + size * 0.5 + bob;
+
+      // Water foam ring around the floating ice floe
+      ctx.strokeStyle = 'rgba(224, 242, 254, 0.5)';
+      ctx.lineWidth = Math.max(1.5, size * 0.03);
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + size * 0.04, size * 0.42, size * 0.36, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Submerged turquoise ice shelf base
+      ctx.fillStyle = '#0ea5e9';
+      ctx.beginPath();
+      ctx.moveTo(px + size * 0.14, cy + size * 0.12);
+      ctx.lineTo(px + size * 0.24, cy - size * 0.22);
+      ctx.lineTo(px + size * 0.55, cy - size * 0.3);
+      ctx.lineTo(px + size * 0.84, cy - size * 0.14);
+      ctx.lineTo(px + size * 0.82, cy + size * 0.26);
+      ctx.lineTo(px + size * 0.46, cy + size * 0.34);
+      ctx.closePath();
+      ctx.fill();
+
+      // Snow-topped flat ice floe surface
+      ctx.fillStyle = '#f8fafc';
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = Math.max(1.5, size * 0.03);
+      ctx.beginPath();
+      ctx.moveTo(px + size * 0.15, cy + size * 0.05);
+      ctx.lineTo(px + size * 0.25, cy - size * 0.26);
+      ctx.lineTo(px + size * 0.55, cy - size * 0.34);
+      ctx.lineTo(px + size * 0.83, cy - size * 0.18);
+      ctx.lineTo(px + size * 0.8, cy + size * 0.18);
+      ctx.lineTo(px + size * 0.46, cy + size * 0.26);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Small ice ridge crystal detail
+      ctx.fillStyle = '#bae6fd';
+      ctx.beginPath();
+      ctx.moveTo(cx - size * 0.12, cy - size * 0.02);
+      ctx.lineTo(cx, cy - size * 0.18);
+      ctx.lineTo(cx + size * 0.14, cy - size * 0.02);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    function drawHarborBuoyGoal(px, py, size, nowMs) {
+      const cx = px + size * 0.5;
+      const bob = Math.sin(nowMs / 340) * (size * 0.035);
+      const cy = py + size * 0.54 + bob;
+      const pulse = 0.92 + Math.sin(nowMs / 300) * 0.08;
+
+      ctx.save();
+
+      // Expanding water ripple beacon ring
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.85)';
+      ctx.lineWidth = Math.max(2, size * 0.045);
+      ctx.beginPath();
+      ctx.ellipse(cx, py + size * 0.64, size * 0.38 * pulse, size * 0.24 * pulse, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Floating Buoy Base (red & white maritime stripes)
+      ctx.fillStyle = '#ef4444';
+      ctx.strokeStyle = '#7f1d1d';
+      ctx.lineWidth = Math.max(1.5, size * 0.03);
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + size * 0.1, size * 0.28, size * 0.15, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Buoy Tower Frame
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath();
+      ctx.moveTo(cx - size * 0.16, cy + size * 0.08);
+      ctx.lineTo(cx - size * 0.08, cy - size * 0.22);
+      ctx.lineTo(cx + size * 0.08, cy - size * 0.22);
+      ctx.lineTo(cx + size * 0.16, cy + size * 0.08);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Red middle stripe on buoy tower
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(cx - size * 0.11, cy - size * 0.1, size * 0.22, size * 0.08);
+
+      // Glowing Golden Beacon Lantern on top
+      const glowRadius = size * (0.14 + Math.sin(nowMs / 220) * 0.03);
+      ctx.fillStyle = 'rgba(253, 224, 71, 0.35)';
+      ctx.beginPath();
+      ctx.arc(cx, cy - size * 0.28, glowRadius * 1.6, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath();
+      ctx.arc(cx, cy - size * 0.28, size * 0.09, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawFish(px, py, size, isGolden, wiggleAngle, nowMs) {
+      const cx = px + size * 0.5;
+      const cy = py + size * 0.5;
+
+      // Subtle underwater ripple ring around swimming fish
+      ctx.strokeStyle = 'rgba(186, 230, 253, 0.45)';
+      ctx.lineWidth = 1.5;
+      const ringScale = 0.24 + ((nowMs / 900) % 0.16);
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + size * 0.06, size * ringScale, size * ringScale * 0.55, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(wiggleAngle);
+
+      const bodyColor = isGolden ? '#facc15' : '#38bdf8';
+      const finColor = isGolden ? '#eab308' : '#7dd3fc';
+      const strokeColor = isGolden ? '#a16207' : '#e0f2fe';
+
+      // Tail fin
+      ctx.fillStyle = finColor;
+      ctx.beginPath();
+      ctx.moveTo(-size * 0.16, 0);
+      ctx.lineTo(-size * 0.3, -size * 0.14);
+      ctx.lineTo(-size * 0.26, 0);
+      ctx.lineTo(-size * 0.3, size * 0.14);
+      ctx.closePath();
+      ctx.fill();
+
+      // Fish body
+      ctx.fillStyle = bodyColor;
+      ctx.strokeStyle = strokeColor;
+      ctx.lineWidth = Math.max(1.5, size * 0.03);
+      ctx.beginPath();
+      ctx.ellipse(size * 0.02, 0, size * 0.21, size * 0.13, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Belly highlight
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+      ctx.beginPath();
+      ctx.ellipse(size * 0.03, size * 0.03, size * 0.14, size * 0.05, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Eye
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(size * 0.13, -size * 0.03, size * 0.03, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawSeal(cx, cy, size, angle, nowMs) {
+      ctx.save();
+      ctx.translate(cx, cy);
+
+      // Animated water ripples radiating around Sammy while swimming
+      const ripplePhase = (nowMs % 1200) / 1200;
+      ctx.strokeStyle = `rgba(224, 242, 254, ${0.55 * (1 - ripplePhase)})`;
+      ctx.lineWidth = Math.max(1.5, size * 0.03);
+      ctx.beginPath();
+      ctx.ellipse(0, size * 0.08, size * (0.28 + ripplePhase * 0.22), size * (0.22 + ripplePhase * 0.16), 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Rotate seal to match facing direction (local +X is forward)
+      ctx.rotate(angle);
+
+      const r = size * 0.32;
+      const flipperFlutter = Math.sin(nowMs / 150) * 0.22;
+
+      // Crisp white/cyan directional chevron arrow ahead of nose
+      ctx.fillStyle = 'rgba(224, 242, 254, 0.92)';
+      ctx.beginPath();
+      ctx.moveTo(r + size * 0.18, 0);
+      ctx.lineTo(r + size * 0.03, -size * 0.1);
+      ctx.lineTo(r + size * 0.03, size * 0.1);
+      ctx.closePath();
+      ctx.fill();
+
+      // Tail flipper (back, -X)
+      ctx.fillStyle = '#64748b';
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.85, 0);
+      ctx.lineTo(-r * 1.32, -r * 0.38);
+      ctx.lineTo(-r * 1.15, 0);
+      ctx.lineTo(-r * 1.32, r * 0.38);
+      ctx.closePath();
+      ctx.fill();
+
+      // Side flippers (left & right)
+      ctx.fillStyle = '#64748b';
+      ctx.save();
+      ctx.rotate(flipperFlutter);
+      ctx.beginPath();
+      ctx.ellipse(0, -r * 0.85, r * 0.26, r * 0.42, -0.35, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.save();
+      ctx.rotate(-flipperFlutter);
+      ctx.beginPath();
+      ctx.ellipse(0, r * 0.85, r * 0.26, r * 0.42, 0.35, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Plump seal body & head
+      ctx.fillStyle = '#94a3b8';
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = Math.max(1.5, size * 0.03);
+      ctx.beginPath();
+      ctx.ellipse(-r * 0.05, 0, r * 1.05, r * 0.78, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Lighter silver-white face/snout patch
+      ctx.fillStyle = '#f1f5f9';
+      ctx.beginPath();
+      ctx.ellipse(r * 0.48, 0, r * 0.46, r * 0.52, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Cute black button nose at tip (+X)
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.ellipse(r * 0.86, 0, r * 0.14, r * 0.18, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Whiskers
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = Math.max(1, size * 0.02);
+      ctx.beginPath();
+      ctx.moveTo(r * 0.72, -r * 0.16);
+      ctx.lineTo(r * 0.88, -r * 0.42);
+      ctx.moveTo(r * 0.65, -r * 0.2);
+      ctx.lineTo(r * 0.76, -r * 0.48);
+      ctx.moveTo(r * 0.72, r * 0.16);
+      ctx.lineTo(r * 0.88, r * 0.42);
+      ctx.moveTo(r * 0.65, r * 0.2);
+      ctx.lineTo(r * 0.76, r * 0.48);
+      ctx.stroke();
+
+      // Big expressive seal eyes
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(r * 0.44, -r * 0.28, r * 0.14, 0, Math.PI * 2);
+      ctx.arc(r * 0.44, r * 0.28, r * 0.14, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Eye shine highlights
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(r * 0.48, -r * 0.31, r * 0.05, 0, Math.PI * 2);
+      ctx.arc(r * 0.48, r * 0.25, r * 0.05, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. MAIN 60FPS ANIMATION LOOP
+    // -------------------------------------------------------------------------
+    let lastTimestamp = 0;
+    function gameLoop(timestamp) {
+      if (!lastTimestamp) lastTimestamp = timestamp;
+      const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000);
+      lastTimestamp = timestamp;
+
+      updateSimulation(dt);
+      drawWorld(timestamp);
+
+      requestAnimationFrame(gameLoop);
+    }
+
+    // -------------------------------------------------------------------------
+    // 9. EVENT LISTENERS & INITIAL BOOTSTRAP
+    // -------------------------------------------------------------------------
+    codeInput.addEventListener('input', () => {
+      if (execution.status !== 'idle') {
+        resetSimulation();
+      }
+      updateLineNumbers();
+    });
+
+    codeInput.addEventListener('scroll', syncEditorScroll);
+
+    // Support Tab key indentation inside textarea
+    codeInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        const start = codeInput.selectionStart;
+        const end = codeInput.selectionEnd;
+        codeInput.value = codeInput.value.substring(0, start) + '  ' + codeInput.value.substring(end);
+        codeInput.selectionStart = codeInput.selectionEnd = start + 2;
+        updateLineNumbers();
+      }
+    });
+
+    // Quick-command cheat sheet chips
+    document.querySelectorAll('.chip-cmd').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (execution.status !== 'idle') {
+          resetSimulation();
+        }
+        const snippet = btn.getAttribute('data-insert');
+        const start = codeInput.selectionStart;
+        const end = codeInput.selectionEnd;
+        const before = codeInput.value.substring(0, start);
+        const needsNewline = before.length > 0 && !before.endsWith('\n') ? '\n' : '';
+        const insertion = `${needsNewline}${snippet}\n`;
+
+        codeInput.value = before + insertion + codeInput.value.substring(end);
+        const newCursor = start + insertion.length;
+        codeInput.focus();
+        codeInput.selectionStart = codeInput.selectionEnd = newCursor;
+        updateLineNumbers();
+      });
+    });
+
+    speedSlider.addEventListener('input', () => {
+      execution.speedMultiplier = parseFloat(speedSlider.value);
+      speedLabel.textContent = `${execution.speedMultiplier.toFixed(1)}x`;
+    });
+
+    runBtn.addEventListener('click', handleRun);
+    stepBtn.addEventListener('click', handleStep);
+    resetBtn.addEventListener('click', resetSimulation);
+
+    hintBtn.addEventListener('click', () => {
+      const level = LEVELS[currentLevelIndex];
+      codeInput.value = level.hintCode;
+      updateLineNumbers();
+      resetSimulation();
+      setStatus('info', 'Hint code loaded! Press <strong>Run Code</strong> to watch how it solves the level.');
+    });
+
+    starterBtn.addEventListener('click', () => {
+      const level = LEVELS[currentLevelIndex];
+      codeInput.value = level.starterCode;
+      updateLineNumbers();
+      resetSimulation();
+      setStatus('info', 'Starter code restored.');
+    });
+
+    overlayRetryBtn.addEventListener('click', resetSimulation);
+    overlayNextBtn.addEventListener('click', () => {
+      if (currentLevelIndex < LEVELS.length - 1) {
+        loadLevel(currentLevelIndex + 1, false);
+      }
+    });
+
+    window.addEventListener('resize', resizeCanvas);
+
+    window.onload = function () {
+      resizeCanvas();
+      loadLevel(0, false);
+      requestAnimationFrame(gameLoop);
+    };
+  </script>
+</body>
+</html>
