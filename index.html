@@ -186,12 +186,20 @@
 
     <!-- Language Toggle & Level Selector Pills -->
     <div class="flex items-center gap-3 flex-wrap">
+      <div id="totalStarsBadge" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 flex items-center gap-1" title="Total stars earned across all 20 levels">
+        <span>★</span>
+        <span id="totalStarsText">0 / 60</span>
+      </div>
       <button id="langToggleBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 transition flex items-center gap-1.5 shadow-sm" title="Switch language / Dili değiştir">
         <span>🌐</span>
         <span id="langToggleLabel">Türkçe</span>
       </button>
-      <div class="flex items-center gap-2 flex-wrap" id="levelSelector">
-        <!-- Populated dynamically -->
+      <div class="flex items-center gap-1.5 bg-slate-950/70 border border-slate-800 px-2 py-1 rounded-xl">
+        <button id="prevLevelBtn" type="button" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold disabled:opacity-40" title="Previous level">◀</button>
+        <select id="levelSelectDropdown" aria-label="Select Level" class="bg-slate-900 text-sky-200 text-xs font-bold px-2.5 py-1 rounded-lg border border-slate-700 outline-none cursor-pointer max-w-[190px] sm:max-w-[240px]">
+          <!-- Populated dynamically -->
+        </select>
+        <button id="nextLevelBtn" type="button" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold disabled:opacity-40" title="Next level">▶</button>
       </div>
     </div>
   </header>
@@ -436,18 +444,137 @@
             starterCode: `# Swim 3 water tiles East to the fish\nmove(3)\ncollect()\n\n# Now turn South and swim to the Harbor Buoy!\n`
           },
           2: {
+            name: 'Iceberg Slalom',
+            conceptTitle: 'Left & Right Turns',
+            conceptText: 'Plan your route carefully around floating ice floes! Combine move(steps), turn_right(), and turn_left() in sequence.',
+            goalText: 'Navigate around the two ice floes, catch both fish, and reach the Harbor Buoy.',
+            starterCode: `# Swim past the first ice floe to catch the first fish\nmove(2)\nturn_right()\nmove(2)\ncollect()\n# Keep going to the second fish and Harbor Buoy!\n`
+          },
+          3: {
+            name: 'Twin Harbors Cove',
+            conceptTitle: 'Multi-Step Planning',
+            conceptText: 'You can pass larger numbers into move(steps)—like move(4)—to swim multiple water tiles in a single line of Python.',
+            goalText: 'Swim around the central glacier island to gather all 3 fish before docking at the Harbor Buoy.',
+            starterCode: `# Swim along the top channel first\nmove(4)\ncollect()\nturn_right()\n# Continue around the island!\n`
+          },
+          4: {
+            name: 'Frostbite U-Turn',
+            conceptTitle: '180-Degree Pivots',
+            conceptText: 'To turn around in a dead-end cove after grabbing a fish, call turn_right() twice (or turn_left() twice).',
+            goalText: 'Duck into the upper cove for the golden fish, turn around, and collect the lower fish.',
+            starterCode: `# Grab the fish in the upper cove, then U-turn!\nmove(2)\nturn_left()\nmove(1)\ncollect()\n`
+          },
+          5: {
+            name: 'Driftwood Bridge',
+            conceptTitle: 'Precision Coordinates',
+            conceptText: 'Count water tiles carefully from Sammy’s nose to each fish so you call collect() on the exact tile.',
+            goalText: 'Cross the narrow water bridge, catch 3 fish in the eastern bay, and reach the buoy.',
+            starterCode: `# Cross the narrow channel East\nmove(4)\n`
+          },
+          6: {
             name: 'Ice Floe Zigzag',
             conceptTitle: 'Python for Loops & Indentation',
             conceptText: 'Notice the repeating zigzag channel! Use a Python loop: for i in range(3): and indent all commands inside the loop with 2 or 4 spaces to earn 3 stars.',
             goalText: 'Catch all 3 fish swimming along the ice-floe zigzag and reach the Harbor Buoy.',
             starterCode: `# Repeat the water-channel zigzag 3 times:\nfor i in range(3):\n  collect()\n  move(1)\n  # Turn, swim South, and face East again\n  `
           },
-          3: {
+          7: {
+            name: 'Polar Straightaway',
+            conceptTitle: 'Loops with Multiple Actions',
+            conceptText: 'Instead of writing move(1) and collect() four times, put both indented inside for i in range(4):!',
+            goalText: 'Sweep all 4 fish lined up in the straight Arctic trench using a single for loop.',
+            starterCode: `# Use a for loop to swim 4 tiles and collect each fish\nfor i in range(4):\n  `
+          },
+          8: {
+            name: 'Glacier Staircase',
+            conceptTitle: 'Ascending Loop Patterns',
+            conceptText: 'Look at the staircase going North-East: each step goes North 1, East 1, and collects a fish.',
+            goalText: 'Climb the 4-step water staircase, collecting all 4 fish on your way to the buoy.',
+            starterCode: `# Sammy starts facing North at the bottom-left\nfor i in range(4):\n  move(1)\n  # Turn East, move, collect, and face North again!\n  `
+          },
+          9: {
+            name: 'Square Atoll',
+            conceptTitle: 'Looping Around a Perimeter',
+            conceptText: 'A square lagoon has 4 identical sides! Write the instructions for one side and repeat them 4 times.',
+            goalText: 'Swim around all 4 corners of the square ice island to collect 4 fish and return to the buoy.',
+            starterCode: `# Swim along each of the 4 sides of the square island\nfor side in range(4):\n  move(3)\n  collect()\n  # Turn at the corner!\n  `
+          },
+          10: {
+            name: 'Shrinking Spiral',
+            conceptTitle: 'Using range(start, stop, step)',
+            conceptText: 'Python’s range(4, 0, -1) counts backwards: 4, 3, 2, 1! Use the loop variable steps inside move(steps).',
+            goalText: 'Spiral inward along paths of length 4, 3, 2, and 1 to reach the center Harbor Buoy.',
+            starterCode: `# Count backwards from 4 down to 1!\nfor steps in range(4, 0, -1):\n  move(steps)\n  collect()\n  `
+          },
+          11: {
+            name: 'Growing Currents',
+            conceptTitle: 'Counting Up with range(1, 5)',
+            conceptText: 'range(1, 5) produces 1, 2, 3, 4. Pass the loop variable i directly into move(i) to swim farther each turn!',
+            goalText: 'Ride the expanding spiral currents (1, 2, 3, then 4 tiles) to catch 4 fish and dock.',
+            starterCode: `# Swim 1, then 2, then 3, then 4 tiles!\nfor i in range(1, 5):\n  move(i)\n  `
+          },
+          12: {
             name: 'Glacier Lagoon',
             conceptTitle: 'Conditionals with if is_blocked():',
             conceptText: 'Combine a loop with if is_blocked(): followed by an indented turn_right() so Sammy automatically turns clockwise whenever an ice floe blocks the water ahead!',
             goalText: 'Swim around the glacier spiral, catch all 3 fish, and reach the Harbor Buoy.',
             starterCode: `# Swim 12 tiles through the glacier lagoon.\n# Whenever is_blocked() is True, turn right!\nfor i in range(12):\n  collect()\n  if is_blocked():\n    # Add indented turn command here\n  move(1)`
+          },
+          13: {
+            name: 'Counter-Clockwise Canyon',
+            conceptTitle: 'Adapting Sensor Logic',
+            conceptText: 'This canyon spirals counter-clockwise! Check if is_blocked(): and call turn_left() instead of turn_right().',
+            goalText: 'Follow the winding left-turning canyon for 13 steps to gather 4 fish and dock.',
+            starterCode: `for step in range(13):\n  collect()\n  if is_blocked():\n    # Which direction turns counter-clockwise?\n  move(1)`
+          },
+          14: {
+            name: 'while Loop Explorer',
+            conceptTitle: 'Conditional while Loops',
+            conceptText: 'A while not is_blocked(): loop keeps swimming forward until Sammy meets an ice floe—no manual tile counting needed!',
+            goalText: 'Use while not is_blocked(): to glide across two long Arctic channels and collect both fish.',
+            starterCode: `# Swim forward until an ice floe blocks the path\nwhile not is_blocked():\n  move(1)\ncollect()\nturn_right()\n# Now glide down the second channel!\n`
+          },
+          15: {
+            name: 'Bouncing Icebreaker',
+            conceptTitle: 'Nested while Inside for',
+            conceptText: 'Combine a for leg in range(4): loop with an inner while not is_blocked(): loop to sprint across corridors of varying lengths!',
+            goalText: 'Bounce from wall to wall across 4 corridors of different lengths to collect 4 fish.',
+            starterCode: `for leg in range(4):\n  while not is_blocked():\n    move(1)\n  collect()\n  # Turn toward the next open corridor!\n  `
+          },
+          16: {
+            name: 'Helper Function Bay',
+            conceptTitle: 'Defining Functions with def',
+            conceptText: 'Define your own reusable Python command with def grab_and_advance(): and call it whenever you want!',
+            goalText: 'Create a helper function to collect a fish and swim 2 tiles, then call it 3 times.',
+            starterCode: `def grab_and_advance():\n  collect()\n  move(2)\n\n# Call your new function 3 times!\ngrab_and_advance()\n`
+          },
+          17: {
+            name: 'Twin Coves Expedition',
+            conceptTitle: 'Reusable Sub-Routines',
+            conceptText: 'Write a function def clear_cove(): that swims into a side cove, collects the fish, turns around, and returns to the main channel.',
+            goalText: 'Use a custom clear_cove() function to loot both northern coves before swimming to the buoy.',
+            starterCode: `def clear_cove():\n  turn_left()\n  move(2)\n  collect()\n  turn_right()\n  turn_right()\n  move(2)\n  turn_left()\n\n# Swim East and clear both coves!\nmove(2)\nclear_cove()\n`
+          },
+          18: {
+            name: 'Zigzag Function Bridge',
+            conceptTitle: 'Combining def and for',
+            conceptText: 'Functions make loops super readable! Define def step_zigzag(): once, then call it inside a short for loop.',
+            goalText: 'Traverse the 4-tier diagonal ice bridge using a clean helper function and a loop.',
+            starterCode: `def step_zigzag():\n  collect()\n  move(1)\n  turn_right()\n  move(1)\n  turn_left()\n\n# Repeat step_zigzag() 4 times!\n`
+          },
+          19: {
+            name: 'Serpentine Fjord',
+            conceptTitle: 'S-Curve Navigation',
+            conceptText: 'Navigate an S-shaped fjord by combining helper functions or alternating right and left U-turns.',
+            goalText: 'Weave through all three bends of the Serpentine Fjord, collecting 4 fish along the way.',
+            starterCode: `# Swim East across the top bend first\nmove(4)\ncollect()\n`
+          },
+          20: {
+            name: 'Grand Arctic Gauntlet',
+            conceptTitle: 'Master Challenge: Loops, Sensors & Functions',
+            conceptText: 'Put everything together! Combine loops, is_blocked() checks, and turns to conquer the final Arctic maze in 10 lines or fewer.',
+            goalText: 'Navigate the Grand Arctic Gauntlet, catch all 5 fish, and dock at the final Harbor Buoy!',
+            starterCode: `# Final Challenge! Guide Sammy through the outer ring and inner lagoon.\nfor i in range(18):\n  collect()\n  if is_blocked():\n    turn_right()\n  move(1)`
           }
         }
       },
@@ -498,18 +625,137 @@
             starterCode: `# Balığa ulaşmak için Doğu yönünde 3 kare yüz\nmove(3)\ncollect()\n\n# Şimdi Güneye dön ve Liman Şamandırasına yüz!\n`
           },
           2: {
+            name: 'Buzdağı Slalomu',
+            conceptTitle: 'Sağa ve Sola Dönüşler',
+            conceptText: 'Yüzen buz kütlelerinin etrafından rotanı dikkatlice planla! move(steps), turn_right() ve turn_left() komutlarını sırayla birleştir.',
+            goalText: 'İki buz kütlesinin etrafından dolaş, iki balığı da yakala ve Liman Şamandırasına ulaş.',
+            starterCode: `# İlk balığı yakalamak için ilk buz kütlesini geç\nmove(2)\nturn_right()\nmove(2)\ncollect()\n# İkinci balığa ve şamandıraya doğru devam et!\n`
+          },
+          3: {
+            name: 'İkiz Liman Koyu',
+            conceptTitle: 'Çok Adımlı Planlama',
+            conceptText: 'Tek bir Python satırında birden fazla su karesi yüzmek için move(4) gibi daha büyük sayılar kullanabilirsin.',
+            goalText: 'Liman Şamandırasına yanaşmadan önce ortadaki buzul adasının etrafından yüzerek 3 balığı da topla.',
+            starterCode: `# Önce üst kanal boyunca yüz\nmove(4)\ncollect()\nturn_right()\n# Adanın etrafından devam et!\n`
+          },
+          4: {
+            name: 'Buzul U-Dönüşü',
+            conceptTitle: '180 Derece Dönüşler',
+            conceptText: 'Çıkmaz bir koyda balığı aldıktan sonra geri dönmek için iki kez turn_right() (veya iki kez turn_left()) çağır.',
+            goalText: 'Altın balık için üst koya gir, geri dön ve alt kanaldaki balığı da topla.',
+            starterCode: `# Üst koydaki balığı al, sonra U-dönüşü yap!\nmove(2)\nturn_left()\nmove(1)\ncollect()\n`
+          },
+          5: {
+            name: 'Buz Köprüsü',
+            conceptTitle: 'Tam Konum Hesabı',
+            conceptText: 'collect() komutunu tam balığın üzerindeyken çağırmak için Sammy’nin burnundan balıklara kadar olan su karelerini dikkatle say.',
+            goalText: 'Dar su köprüsünden geç, doğu koyundaki 3 balığı yakala ve şamandıraya ulaş.',
+            starterCode: `# Dar kanaldan Doğuya doğru geç\nmove(4)\n`
+          },
+          6: {
             name: 'Buz Kütlesi Zikzağı',
             conceptTitle: 'Python for Döngüleri ve Girinti',
             conceptText: 'Tekrarlanan zikzak kanalına dikkat et! 3 yıldız kazanmak için for i in range(3): döngüsünü kullan ve döngü içindeki komutları 2 veya 4 boşluk girintile.',
             goalText: 'Buz kütlesi zikzağı boyunca yüzen 3 balığı da yakala ve Liman Şamandırasına ulaş.',
             starterCode: `# Su kanalı zikzağını 3 kez tekrarla:\nfor i in range(3):\n  collect()\n  move(1)\n  # Dön, Güneye yüz ve tekrar Doğuya bak\n  `
           },
-          3: {
+          7: {
+            name: 'Kutup Düzlüğü',
+            conceptTitle: 'Çok Komutlu Döngüler',
+            conceptText: 'move(1) ve collect() komutlarını dört kez yazmak yerine ikisini de for i in range(4): içine girintili olarak yaz!',
+            goalText: 'Tek bir for döngüsü kullanarak düz Kutup kanalında sıralanan 4 balığı da topla.',
+            starterCode: `# 4 kare yüzmek ve her balığı toplamak için for döngüsü kullan\nfor i in range(4):\n  `
+          },
+          8: {
+            name: 'Buzul Merdiveni',
+            conceptTitle: 'Yükselen Döngü Desenleri',
+            conceptText: 'Kuzey-Doğu yönünde yükselen merdivene bak: her basamakta 1 Kuzeye, 1 Doğuya yüz ve balığı topla.',
+            goalText: '4 basamaklı su merdivenini çıkarken 4 balığı da topla ve şamandıraya ulaş.',
+            starterCode: `# Sammy sol altta Kuzeye bakarak başlıyor\nfor i in range(4):\n  move(1)\n  # Doğuya dön, ilerle, topla ve tekrar Kuzeye bak!\n  `
+          },
+          9: {
+            name: 'Kare Mercan Adası',
+            conceptTitle: 'Çevre Boyunca Döngü',
+            conceptText: 'Kare lagünün 4 özdeş kenarı var! Bir kenarın komutlarını yaz ve 4 kez tekrarla.',
+            goalText: '4 balığı toplamak ve şamandıraya dönmek için kare buz adasının 4 köşesini dolaş.',
+            starterCode: `# Kare adanın 4 kenarı boyunca yüz\nfor side in range(4):\n  move(3)\n  collect()\n  # Köşede dön!\n  `
+          },
+          10: {
+            name: 'Daralan Sarmal',
+            conceptTitle: 'range(başlangıç, bitiş, adım) Kullanımı',
+            conceptText: 'Python’da range(4, 0, -1) geriye doğru sayar: 4, 3, 2, 1! Döngü değişkeni steps’i move(steps) içinde kullan.',
+            goalText: 'Ortadaki Liman Şamandırasına ulaşmak için 4, 3, 2 ve 1 karelik yollarla içe doğru sarmal çiz.',
+            starterCode: `# 4'ten 1'e doğru geriye say!\nfor steps in range(4, 0, -1):\n  move(steps)\n  collect()\n  `
+          },
+          11: {
+            name: 'Büyüyen Akıntılar',
+            conceptTitle: 'range(1, 5) ile İleri Sayma',
+            conceptText: 'range(1, 5) ifadesi 1, 2, 3, 4 üretir. Her dönüşte daha uzağa yüzmek için i değişkenini doğrudan move(i) içine ver!',
+            goalText: '4 balığı yakalamak ve yanaşmak için genişleyen sarmal akıntıları (1, 2, 3, 4 kare) takip et.',
+            starterCode: `# Önce 1, sonra 2, sonra 3, sonra 4 kare yüz!\nfor i in range(1, 5):\n  move(i)\n  `
+          },
+          12: {
             name: 'Buzul Lagünü',
             conceptTitle: 'if is_blocked(): ile Koşullar',
             conceptText: 'Döngüyü if is_blocked(): ve girintili turn_right() ile birleştir; böylece önündeki suyu bir buz kütlesi kapattığında Sammy otomatik olarak saat yönünde dönsün!',
             goalText: 'Buzul sarmalının etrafından yüz, 3 balığı da yakala ve Liman Şamandırasına ulaş.',
             starterCode: `# Buzul lagününde 12 kare yüz.\n# is_blocked() True olduğunda sağa dön!\nfor i in range(12):\n  collect()\n  if is_blocked():\n    # Girintili dönüş komutunu buraya ekle\n  move(1)`
+          },
+          13: {
+            name: 'Saat Yönünün Tersi Kanyon',
+            conceptTitle: 'Sensör Mantığını Uyarlama',
+            conceptText: 'Bu kanyon saat yönünün tersine kıvrılıyor! if is_blocked(): kontrolünü yap ve turn_right() yerine turn_left() çağır.',
+            goalText: '4 balığı toplamak ve yanaşmak için sola dönen kanyonu 13 adım boyunca takip et.',
+            starterCode: `for step in range(13):\n  collect()\n  if is_blocked():\n    # Saat yönünün tersine hangi komut döndürür?\n  move(1)`
+          },
+          14: {
+            name: 'while Döngüsü Kaşifi',
+            conceptTitle: 'Koşullu while Döngüleri',
+            conceptText: 'while not is_blocked(): döngüsü Sammy bir buz kütlesiyle karşılaşana kadar ileri yüzmeye devam eder—kare saymaya gerek kalmaz!',
+            goalText: 'İki uzun Kutup kanalını geçmek ve iki balığı da toplamak için while not is_blocked(): kullan.',
+            starterCode: `# Bir buz kütlesi yolu kapatana kadar ileri yüz\nwhile not is_blocked():\n  move(1)\ncollect()\nturn_right()\n# Şimdi ikinci kanaldan aşağı süzül!\n`
+          },
+          15: {
+            name: 'Seken Buzkıran',
+            conceptTitle: 'for İçinde İç İçe while',
+            conceptText: 'Farklı uzunluklardaki koridorları hızla geçmek için for leg in range(4): döngüsünü içteki while not is_blocked(): döngüsüyle birleştir!',
+            goalText: '4 balığı toplamak için farklı uzunluktaki 4 koridorda duvardan duvara sek.',
+            starterCode: `for leg in range(4):\n  while not is_blocked():\n    move(1)\n  collect()\n  # Bir sonraki açık koridora dön!\n  `
+          },
+          16: {
+            name: 'Yardımcı Fonksiyon Koyu',
+            conceptTitle: 'def ile Fonksiyon Tanımlama',
+            conceptText: 'def grab_and_advance(): ile kendi yeniden kullanılabilir Python komutunu tanımla ve istediğin zaman çağır!',
+            goalText: 'Bir balığı toplayıp 2 kare yüzen bir yardımcı fonksiyon yaz ve onu 3 kez çağır.',
+            starterCode: `def grab_and_advance():\n  collect()\n  move(2)\n\n# Yeni fonksiyonunu 3 kez çağır!\ngrab_and_advance()\n`
+          },
+          17: {
+            name: 'İkiz Koylar Keşfi',
+            conceptTitle: 'Yeniden Kullanılabilir Alt Programlar',
+            conceptText: 'Yan koya yüzüp balığı toplayan, geri dönüp ana kanala çıkan def clear_cove(): fonksiyonunu yaz.',
+            goalText: 'Şamandıraya yüzmeden önce iki kuzey koyundaki balıkları toplamak için clear_cove() fonksiyonunu kullan.',
+            starterCode: `def clear_cove():\n  turn_left()\n  move(2)\n  collect()\n  turn_right()\n  turn_right()\n  move(2)\n  turn_left()\n\n# Doğuya yüz ve her iki koyu temizle!\nmove(2)\nclear_cove()\n`
+          },
+          18: {
+            name: 'Zikzak Fonksiyon Köprüsü',
+            conceptTitle: 'def ve for Birlikteliği',
+            conceptText: 'Fonksiyonlar döngüleri çok okunaklı yapar! def step_zigzag(): fonksiyonunu bir kez tanımla, sonra kısa bir for döngüsü içinde çağır.',
+            goalText: 'Temiz bir yardımcı fonksiyon ve döngü kullanarak 4 basamaklı çapraz buz köprüsünü geç.',
+            starterCode: `def step_zigzag():\n  collect()\n  move(1)\n  turn_right()\n  move(1)\n  turn_left()\n\n# step_zigzag() fonksiyonunu 4 kez tekrarla!\n`
+          },
+          19: {
+            name: 'Kıvrımlı Fiyort',
+            conceptTitle: 'S-Kıvrımı Navigasyonu',
+            conceptText: 'Yardımcı fonksiyonları veya dönüşümlü sağ ve sol U-dönüşlerini birleştirerek S şeklindeki fiyortta ilerle.',
+            goalText: 'Kıvrımlı Fiyordun üç kıvrımından da geçerek yol üzerindeki 4 balığı topla.',
+            starterCode: `# Önce üst kıvrımdan Doğuya doğru yüz\nmove(4)\ncollect()\n`
+          },
+          20: {
+            name: 'Büyük Kutup Sınavı',
+            conceptTitle: 'Ustalık Görevi: Döngüler, Sensörler ve Fonksiyonlar',
+            conceptText: 'Öğrendiğin her şeyi birleştir! Son Kutup labirentini 10 satır veya daha azında fethetmek için döngüleri, is_blocked() kontrollerini ve dönüşleri bir arada kullan.',
+            goalText: 'Büyük Kutup Sınavını geç, 5 balığı da yakala ve son Liman Şamandırasına yanaş!',
+            starterCode: `# Final Görevi! Dış halkadan ve iç lagünden Sammy'ye yol göster.\nfor i in range(18):\n  collect()\n  if is_blocked():\n    turn_right()\n  move(1)`
           }
         }
       }
@@ -520,6 +766,7 @@
     }
 
     const LEVELS = [
+      // --- STAGE 1: SEQUENCES & TURNS (Levels 1-5) ---
       {
         id: 1,
         parLines: 5,
@@ -531,11 +778,69 @@
           "~ . . . G . . ~",
           "~ ~ ~ ~ ~ ~ ~ ~"
         ],
-        start: { x: 1, y: 2, dir: 1 }, // Facing East
+        start: { x: 1, y: 2, dir: 1 },
         hintCode: `move(3)\ncollect()\nturn_right()\nmove(2)`
       },
       {
         id: 2,
+        parLines: 8,
+        grid: [
+          "~ ~ ~ ~ ~ ~ ~ ~",
+          "~ . . # . . . ~",
+          "~ . . # . B . ~",
+          "~ . . B . # . ~",
+          "~ . . . . # G ~",
+          "~ ~ ~ ~ ~ ~ ~ ~"
+        ],
+        start: { x: 1, y: 1, dir: 1 },
+        hintCode: `move(1)\nturn_right()\nmove(2)\ncollect()\nturn_left()\nmove(2)\nturn_left()\nmove(1)\ncollect()\nturn_right()\nmove(2)\nturn_right()\nmove(2)`
+      },
+      {
+        id: 3,
+        parLines: 9,
+        grid: [
+          "~ ~ ~ ~ ~ ~ ~ ~",
+          "~ . . . . B . ~",
+          "~ . # # # . . ~",
+          "~ . # G # B . ~",
+          "~ . . . B . . ~",
+          "~ ~ ~ ~ ~ ~ ~ ~"
+        ],
+        start: { x: 1, y: 1, dir: 1 },
+        hintCode: `move(4)\ncollect()\nturn_right()\nmove(2)\ncollect()\nmove(1)\nturn_right()\nmove(1)\ncollect()\nmove(2)\nturn_right()\nmove(1)\nturn_right()\nmove(2)`
+      },
+      {
+        id: 4,
+        parLines: 10,
+        grid: [
+          "~ ~ ~ ~ ~ ~ ~ ~",
+          "~ # # B # # # ~",
+          "~ . . . . . . ~",
+          "~ # # . # # # ~",
+          "~ # # B . . G ~",
+          "~ ~ ~ ~ ~ ~ ~ ~"
+        ],
+        start: { x: 1, y: 2, dir: 1 },
+        hintCode: `move(2)\nturn_left()\nmove(1)\ncollect()\nturn_right()\nturn_right()\nmove(3)\ncollect()\nturn_left()\nmove(3)`
+      },
+      {
+        id: 5,
+        parLines: 9,
+        grid: [
+          "~ ~ ~ ~ ~ ~ ~ ~",
+          "~ ~ ~ ~ ~ . B ~",
+          "~ . . . . . . ~",
+          "~ ~ ~ ~ ~ . B ~",
+          "~ ~ ~ ~ ~ G B ~",
+          "~ ~ ~ ~ ~ ~ ~ ~"
+        ],
+        start: { x: 1, y: 2, dir: 1 },
+        hintCode: `move(5)\nturn_left()\nmove(1)\ncollect()\nturn_right()\nturn_right()\nmove(2)\ncollect()\nmove(1)\ncollect()\nturn_right()\nmove(1)`
+      },
+
+      // --- STAGE 2: FOR LOOPS & RANGE() (Levels 6-11) ---
+      {
+        id: 6,
         parLines: 7,
         grid: [
           "~ ~ ~ ~ ~ ~ ~ ~",
@@ -545,11 +850,83 @@
           "~ . . # . G . ~",
           "~ ~ ~ ~ ~ ~ ~ ~"
         ],
-        start: { x: 1, y: 1, dir: 1 }, // Facing East
+        start: { x: 1, y: 1, dir: 1 },
         hintCode: `for i in range(3):\n  collect()\n  move(1)\n  turn_right()\n  move(1)\n  turn_left()`
       },
       {
-        id: 3,
+        id: 7,
+        parLines: 4,
+        grid: [
+          "~ ~ ~ ~ ~ ~ ~ ~",
+          "~ # # # # # # ~",
+          "~ . B B B B G ~",
+          "~ # # # # # # ~",
+          "~ ~ ~ ~ ~ ~ ~ ~",
+          "~ ~ ~ ~ ~ ~ ~ ~"
+        ],
+        start: { x: 1, y: 2, dir: 1 },
+        hintCode: `for i in range(4):\n  move(1)\n  collect()\nmove(1)`
+      },
+      {
+        id: 8,
+        parLines: 7,
+        grid: [
+          "~ ~ ~ ~ ~ ~ ~ ~",
+          "~ # # # . B G ~",
+          "~ # # . B # # ~",
+          "~ # . B # # # ~",
+          "~ . B # # # # ~",
+          "~ ~ ~ ~ ~ ~ ~ ~"
+        ],
+        start: { x: 1, y: 4, dir: 0 },
+        hintCode: `for i in range(4):\n  move(1)\n  turn_right()\n  move(1)\n  collect()\n  turn_left()\nturn_right()\nmove(1)`
+      },
+      {
+        id: 9,
+        parLines: 6,
+        grid: [
+          "~ ~ ~ ~ ~ ~ ~ ~",
+          "~ . . . B . ~ ~",
+          "~ . # # . . ~ ~",
+          "~ . # # . . ~ ~",
+          "~ B . . B . ~ ~",
+          "~ ~ ~ ~ ~ ~ ~ ~"
+        ],
+        start: { x: 1, y: 1, dir: 1 },
+        hintCode: `for side in range(4):\n  move(3)\n  collect()\n  turn_right()`
+      },
+      {
+        id: 10,
+        parLines: 5,
+        grid: [
+          "~ ~ ~ ~ ~ ~ ~ ~",
+          "~ . . . . B ~ ~",
+          "~ # # # . . ~ ~",
+          "~ . G B . . ~ ~",
+          "~ . B . . B ~ ~",
+          "~ ~ ~ ~ ~ ~ ~ ~"
+        ],
+        start: { x: 1, y: 1, dir: 1 },
+        hintCode: `for steps in range(4, 0, -1):\n  move(steps)\n  collect()\n  turn_right()`
+      },
+      {
+        id: 11,
+        parLines: 5,
+        grid: [
+          "~ ~ ~ ~ ~ ~ ~ ~",
+          "~ . B . . B ~ ~",
+          "~ . . . . . ~ ~",
+          "~ . . B . . ~ ~",
+          "~ G . . . B ~ ~",
+          "~ ~ ~ ~ ~ ~ ~ ~"
+        ],
+        start: { x: 2, y: 3, dir: 0 },
+        hintCode: `for i in range(1, 5):\n  move(i)\n  collect()\n  turn_right()`
+      },
+
+      // --- STAGE 3: CONDITIONALS (IF / WHILE) (Levels 12-15) ---
+      {
+        id: 12,
         parLines: 7,
         grid: [
           "~ ~ ~ ~ ~ ~ ~ ~",
@@ -559,8 +936,122 @@
           "~ . # . B . . ~",
           "~ ~ ~ ~ ~ ~ ~ ~"
         ],
-        start: { x: 1, y: 1, dir: 1 }, // Facing East
+        start: { x: 1, y: 1, dir: 1 },
         hintCode: `for i in range(12):\n  collect()\n  if is_blocked():\n    turn_right()\n  move(1)`
+      },
+      {
+        id: 13,
+        parLines: 7,
+        grid: [
+          "~ ~ ~ ~ ~ ~ ~ ~",
+          "~ . B . . . . ~",
+          "~ . # # # # . ~",
+          "~ . # G B . . ~",
+          "~ . . . B . B ~",
+          "~ ~ ~ ~ ~ ~ ~ ~"
+        ],
+        start: { x: 1, y: 1, dir: 2 },
+        hintCode: `for step in range(13):\n  collect()\n  if is_blocked():\n    turn_left()\n  move(1)`
+      },
+      {
+        id: 14,
+        parLines: 8,
+        grid: [
+          "~ ~ ~ ~ ~ ~ ~ ~",
+          "~ . . . . B # ~",
+          "~ # # # # . # ~",
+          "~ # # # # . # ~",
+          "~ # # # # B G ~",
+          "~ ~ ~ ~ ~ ~ ~ ~"
+        ],
+        start: { x: 1, y: 1, dir: 1 },
+        hintCode: `while not is_blocked():\n  move(1)\ncollect()\nturn_right()\nwhile not is_blocked():\n  move(1)\ncollect()\nturn_left()\nmove(1)`
+      },
+      {
+        id: 15,
+        parLines: 7,
+        grid: [
+          "~ ~ ~ ~ ~ ~ ~ ~",
+          "~ . . . . . B ~",
+          "~ # # # # # . ~",
+          "~ # . G # # . ~",
+          "~ # B . . . B ~",
+          "~ ~ ~ ~ ~ ~ ~ ~"
+        ],
+        start: { x: 1, y: 1, dir: 1 },
+        hintCode: `for leg in range(4):\n  while not is_blocked():\n    move(1)\n  collect()\n  turn_right()\nmove(1)`
+      },
+
+      // --- STAGE 4: FUNCTIONS (DEF) & MASTERY (Levels 16-20) ---
+      {
+        id: 16,
+        parLines: 7,
+        grid: [
+          "~ ~ ~ ~ ~ ~ ~ ~",
+          "~ # # # # # # ~",
+          "~ B . B . B G ~",
+          "~ # # # # # # ~",
+          "~ ~ ~ ~ ~ ~ ~ ~",
+          "~ ~ ~ ~ ~ ~ ~ ~"
+        ],
+        start: { x: 1, y: 2, dir: 1 },
+        hintCode: `def grab_and_advance():\n  collect()\n  move(2)\n\nfor i in range(3):\n  grab_and_advance()`
+      },
+      {
+        id: 17,
+        parLines: 12,
+        grid: [
+          "~ ~ ~ ~ ~ ~ ~ ~",
+          "~ # B # # B # ~",
+          "~ # . # # . # ~",
+          "~ . . . . . G ~",
+          "~ # # # # # # ~",
+          "~ ~ ~ ~ ~ ~ ~ ~"
+        ],
+        start: { x: 1, y: 3, dir: 1 },
+        hintCode: `def clear_cove():\n  turn_left()\n  move(2)\n  collect()\n  turn_right()\n  turn_right()\n  move(2)\n  turn_left()\n\nmove(1)\nclear_cove()\nmove(3)\nclear_cove()\nmove(1)`
+      },
+      {
+        id: 18,
+        parLines: 8,
+        grid: [
+          "~ ~ ~ ~ ~ ~ ~ ~",
+          "~ . B # # # # ~",
+          "~ # . B # # # ~",
+          "~ # # . B # # ~",
+          "~ # # # . B G ~",
+          "~ ~ ~ ~ ~ ~ ~ ~"
+        ],
+        start: { x: 1, y: 1, dir: 1 },
+        hintCode: `def step_zigzag():\n  collect()\n  move(1)\n  turn_right()\n  move(1)\n  turn_left()\n\nfor i in range(4):\n  step_zigzag()\nmove(1)`
+      },
+      {
+        id: 19,
+        parLines: 12,
+        grid: [
+          "~ ~ ~ ~ ~ ~ ~ ~",
+          "~ . . . . B # ~",
+          "~ # # # # . # ~",
+          "~ # B . . . # ~",
+          "~ # . . . B G ~",
+          "~ ~ ~ ~ ~ ~ ~ ~"
+        ],
+        start: { x: 1, y: 1, dir: 1 },
+        hintCode: `move(4)\ncollect()\nturn_right()\nmove(2)\nturn_right()\nmove(3)\ncollect()\nturn_left()\nmove(1)\nturn_left()\nmove(3)\ncollect()\nmove(1)`
+      },
+      {
+        id: 20,
+        parLines: 10,
+        grid: [
+          "~ ~ ~ ~ ~ ~ ~ ~",
+          "~ . . B . . B ~",
+          "~ . # # # # . ~",
+          "~ B # G B # . ~",
+          "~ . . . # B . ~",
+          "~ ~ ~ ~ ~ ~ ~ ~"
+        ],
+        start: { x: 1, y: 1, dir: 1 },
+        hintCode: `for i in range(14):\n  collect()\n  if is_blocked():\n    turn_right()\n  move(1)\nturn_right()\nmove(2)\ncollect()\nturn_left()\nmove(1)`
       }
     ];
 
@@ -577,10 +1068,13 @@
     // -------------------------------------------------------------------------
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
+    const totalStarsText = document.getElementById('totalStarsText');
     const langToggleBtn = document.getElementById('langToggleBtn');
     const langToggleLabel = document.getElementById('langToggleLabel');
     const headerSubtitle = document.getElementById('headerSubtitle');
-    const levelSelector = document.getElementById('levelSelector');
+    const prevLevelBtn = document.getElementById('prevLevelBtn');
+    const nextLevelBtn = document.getElementById('nextLevelBtn');
+    const levelSelectDropdown = document.getElementById('levelSelectDropdown');
     const levelBadge = document.getElementById('levelBadge');
     const levelTitle = document.getElementById('levelTitle');
     const levelGoalText = document.getElementById('levelGoalText');
@@ -656,70 +1150,31 @@
     // -------------------------------------------------------------------------
     function renderLevelSelector() {
       const tr = t();
-      levelSelector.innerHTML = '';
+      levelSelectDropdown.innerHTML = '';
+      let totalEarned = 0;
+
       LEVELS.forEach((lvl, idx) => {
-        const btn = document.createElement('button');
-        const isCurrent = idx === currentLevelIndex;
         const stars = completedStars[idx] || 0;
-        btn.className = `px-3 py-1.5 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 ${
-          isCurrent
-            ? 'bg-sky-500/20 border-sky-400 text-sky-200 shadow-sm'
-            : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200 hover:border-slate-700'
-        }`;
-        const starBadge = stars > 0 ? `<span class="text-amber-400">${'★'.repeat(stars)}</span>` : '';
-        btn.innerHTML = `<span>${tr.levelPill} ${lvl.id}</span>${starBadge}`;
-        btn.addEventListener('click', () => loadLevel(idx, false));
-        levelSelector.appendChild(btn);
+        totalEarned += stars;
+        const opt = document.createElement('option');
+        opt.value = String(idx);
+        const lvlName = tr.levels[lvl.id].name;
+        const starText = stars > 0 ? ` (${'★'.repeat(stars)})` : '';
+        opt.textContent = `${tr.levelPill} ${lvl.id}: ${lvlName}${starText}`;
+        if (idx === currentLevelIndex) {
+          opt.selected = true;
+        }
+        levelSelectDropdown.appendChild(opt);
       });
-    }
 
-    function applyStaticLanguageUI() {
-      const tr = t();
-      const lvl = LEVELS[currentLevelIndex];
-      const lvlCopy = tr.levels[lvl.id];
-
-      langToggleLabel.textContent = tr.langBtn;
-      headerSubtitle.textContent = tr.subtitle;
-      levelBadge.textContent = `${tr.levelPrefix} ${lvl.id}`;
-      levelTitle.textContent = lvlCopy.name;
-      levelGoalText.textContent = lvlCopy.goalText;
-      parLinesText.textContent = tr.targetLines(lvl.parLines);
-      conceptCard.innerHTML = `<strong class="text-sky-400">${tr.conceptLabel} — ${lvlCopy.conceptTitle}:</strong> ${lvlCopy.conceptText}`;
-
-      fishLabelText.textContent = tr.fish;
-      stepsLabelText.textContent = tr.steps;
-      speedLabelTitle.textContent = tr.speed;
-      hintBtn.textContent = tr.hintBtn;
-      starterBtn.textContent = tr.starterBtn;
-      if (quickCmdTitle) quickCmdTitle.textContent = tr.quickCmdTitle;
-      if (quickCmdSub) quickCmdSub.innerHTML = tr.quickCmdSub;
-      chipForLoop.textContent = tr.forLoopChip;
-      codeInput.placeholder = tr.codePlaceholder;
-      runBtnText.textContent = tr.runBtn;
-      stepBtnText.textContent = tr.stepBtn;
-      resetBtnText.textContent = tr.resetBtn;
-      overlayRetryBtn.textContent = tr.replayBtn;
-      overlayNextBtn.textContent = tr.nextBtn;
-
-      renderLevelSelector();
-    }
-
-    function toggleLanguage() {
-      const prevLang = currentLang;
-      const prevStarter = I18N[prevLang].levels[LEVELS[currentLevelIndex].id].starterCode;
-      const isUsingUneditedStarter = codeInput.value.trim() === prevStarter.trim();
-
-      currentLang = currentLang === 'en' ? 'tr' : 'en';
-      const nextStarter = t().levels[LEVELS[currentLevelIndex].id].starterCode;
-
-      if (isUsingUneditedStarter) {
-        codeInput.value = nextStarter;
-        updateLineNumbers();
+      if (totalStarsText) {
+        totalStarsText.textContent = `${totalEarned} / ${LEVELS.length * 3}`;
       }
-
-      applyStaticLanguageUI();
-      if (execution.status === 'idle') {
-        setStatus('info', t().statusReady);
+      if (prevLevelBtn) {
+        prevLevelBtn.disabled = currentLevelIndex === 0;
+      }
+      if (nextLevelBtn) {
+        nextLevelBtn.disabled = currentLevelIndex === LEVELS.length - 1;
       }
     }
 
@@ -1913,6 +2368,25 @@
     stepBtn.addEventListener('click', handleStep);
     resetBtn.addEventListener('click', resetSimulation);
     langToggleBtn.addEventListener('click', toggleLanguage);
+
+    levelSelectDropdown.addEventListener('change', (e) => {
+      const idx = parseInt(e.target.value, 10);
+      if (!isNaN(idx)) {
+        loadLevel(idx, false);
+      }
+    });
+
+    prevLevelBtn.addEventListener('click', () => {
+      if (currentLevelIndex > 0) {
+        loadLevel(currentLevelIndex - 1, false);
+      }
+    });
+
+    nextLevelBtn.addEventListener('click', () => {
+      if (currentLevelIndex < LEVELS.length - 1) {
+        loadLevel(currentLevelIndex + 1, false);
+      }
+    });
 
     hintBtn.addEventListener('click', () => {
       const level = LEVELS[currentLevelIndex];
